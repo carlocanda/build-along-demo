@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Build-Along MVP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* Layout: top bar with a Customer/Staff switch. Customer = a phone-width app beside a demo script. Staff = KPI row, stuck-step chart, request tables, QR stickers. */
+:root{
+  --paper:#f5f7fa; --sheet:#ffffff; --ink:#141c2b; --muted:#5b6678; --rule:#d5dbe5;
+  --accent:#1f4fd8; --accent-ink:#ffffff; --accent-soft:#e3eaff; --mark:#ffd84d; --ok:#1d8a4e; --warn:#b4570b; --bad:#c0352b;
+  --f1:#ffffff; --f2:#e6eaf1; --f3:#ccd3df; --n1:#d9e3ff; --n2:#a9bdf7; --n3:#7f9bee;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0c1a33; --sheet:#11234a; --ink:#e8eefb; --muted:#9db0d4; --rule:#2a4170;
+  --accent:#7fa6ff; --accent-ink:#0c1a33; --accent-soft:#1c3570; --mark:#ffd84d; --ok:#5fd394; --warn:#f0a35c; --bad:#ff7b6e;
+  --f1:#1b3160; --f2:#152a55; --f3:#10224a; --n1:#36579e; --n2:#2b4a8c; --n3:#223d77; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0c1a33; --sheet:#11234a; --ink:#e8eefb; --muted:#9db0d4; --rule:#2a4170;
+  --accent:#7fa6ff; --accent-ink:#0c1a33; --accent-soft:#1c3570; --mark:#ffd84d; --ok:#5fd394; --warn:#f0a35c; --bad:#ff7b6e;
+  --f1:#1b3160; --f2:#152a55; --f3:#10224a; --n1:#36579e; --n2:#2b4a8c; --n3:#223d77; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.08;text-wrap:balance}
+h2{font-size:1.6rem;font-weight:750;font-stretch:82%;text-transform:uppercase}
+h3{font-size:1.1rem;font-weight:700;font-stretch:90%}
+p{margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.eyebrow{font:500 .72rem/1.2 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.small{font-size:.82rem;color:var(--muted)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--sheet)}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{font:800 1.35rem/1 var(--display);font-stretch:70%;text-transform:uppercase;letter-spacing:.01em}
+.brand span{color:var(--mark)}
+.mode{display:flex;border:1px solid var(--sheet);margin-left:auto}
+.mode a{color:var(--sheet);text-decoration:none;padding:6px 12px;font:500 .82rem var(--mono)}
+.mode a[aria-current="page"]{background:var(--sheet);color:var(--ink)}
+.bar .tag{font:.72rem var(--mono);opacity:.7}
+
+main{max-width:1240px;margin:0 auto;padding-block:24px 64px}
+
+/* customer layout */
+.cust{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;align-items:start;justify-content:center}
+@media (max-width:900px){.cust{grid-template-columns:minmax(0,1fr)}.script{order:2}}
+.phone{background:var(--sheet);border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);min-height:640px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media (min-width:901px){.phone{border-radius:28px;border-width:10px;border-color:var(--ink);box-shadow:none}}
+.ph-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.ph-top .pname{font:700 .95rem/1.2 var(--display);font-stretch:88%;min-width:0}
+.lang{display:flex;border:1px solid var(--ink);flex:none}
+.lang button{background:none;border:0;padding:4px 8px;font:500 .74rem var(--mono)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.ph-body{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px}
+.ph-foot{padding:12px 16px;border-top:1px solid var(--rule);display:flex;gap:8px}
+.ph-foot .btn{flex:1}
+.btn{border:1.5px solid var(--ink);background:var(--sheet);padding:11px 14px;font-weight:600;text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:transparent;background:none;color:var(--accent);text-decoration:underline;padding:6px 0;text-align:left}
+.btn:disabled{opacity:.35;cursor:default}
+.prodgrid{display:grid;gap:10px}
+.prodbtn{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left;border:1px solid var(--rule);background:var(--sheet);padding:10px}
+.prodbtn:hover{border-color:var(--ink)}
+.prodbtn svg.iso{width:64px;height:64px;max-height:64px}
+.prodbtn b{font:700 1rem/1.2 var(--display);font-stretch:88%;display:block}
+.price{font:.82rem var(--mono);color:var(--muted)}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-block:1px solid var(--rule);padding-block:10px}
+.meta b{display:block;font:700 1.2rem/1 var(--display);font-stretch:80%}
+svg.iso{width:100%;height:auto;max-height:300px;display:block}
+.iso .face{stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.iso .part{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.iso .tag circle{fill:var(--accent)} .iso .tag text{fill:var(--accent-ink);font:700 13px var(--mono);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){.iso .part{transition:none}}
+.stepno{font:800 2rem/1 var(--display);font-stretch:70%}
+.stepno small{font-size:.95rem;color:var(--muted);font-weight:600}
+.say{font-size:1.05rem;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);padding:2px 8px 2px 4px;font:500 .76rem var(--mono)}
+.chip svg{width:20px;height:20px}
+.prog{display:flex;gap:4px}
+.prog span{flex:1;height:5px;background:var(--rule)} .prog span.on{background:var(--accent)} .prog span.done{background:var(--ink)}
+.plist{list-style:none;margin:0;padding:0;display:grid}
+.plist li{display:grid;grid-template-columns:auto 30px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--rule)}
+.plist input{width:20px;height:20px;accent-color:var(--accent)}
+.plist .id{font:600 .82rem var(--mono);text-align:center;border:1px solid var(--ink)}
+.plist li.ok .nm{text-decoration:line-through;color:var(--muted)}
+.plist .q{font:.82rem var(--mono);color:var(--muted)}
+.sheet-over{position:absolute;inset:0;background:var(--sheet);display:flex;flex-direction:column;z-index:3}
+form.f{display:grid;gap:12px}
+.f label{display:grid;gap:4px;font-size:.85rem;font-weight:500}
+.f input,.f select,.f textarea{border:1px solid var(--ink);background:var(--paper);padding:9px 10px;width:100%;font-size:16px}
+.f .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.thumb{max-width:120px;border:1px solid var(--rule)}
+.okmark{width:56px;height:56px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:var(--sheet);font:800 1.8rem var(--display)}
+.ref{font:700 1.6rem var(--mono);letter-spacing:.04em}
+.stars{display:flex;gap:6px}
+.stars button{width:44px;height:44px;border:1px solid var(--ink);background:var(--sheet);font:700 1rem var(--mono)}
+.stars button[aria-pressed="true"]{background:var(--mark);color:#141c2b}
+.script{display:grid;gap:16px;max-width:560px}
+.script ol{margin:0;padding-left:1.2em;display:grid;gap:10px}
+.script li::marker{font-family:var(--mono);color:var(--accent)}
+.note{font-size:.85rem;padding:10px 12px;background:var(--accent-soft);border:1px solid var(--accent)}
+
+/* staff */
+.staff{display:grid;gap:28px}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.badge{font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 7px;border:1px solid var(--warn);color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));border:1.5px solid var(--ink);background:var(--sheet)}
+.kpi{padding:16px;border-right:1px solid var(--rule);display:grid;gap:4px}
+.kpi b{font:800 2.2rem/1 var(--display);font-stretch:72%;font-variant-numeric:tabular-nums}
+.panel{background:var(--sheet);border:1.5px solid var(--ink);padding:18px;display:grid;gap:14px;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.bars{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:minmax(0,9rem) 1fr 3.2rem;gap:10px;align-items:center;font-size:.85rem}
+.brow .track{height:18px;background:var(--paper);border:1px solid var(--rule);position:relative}
+.brow .fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.brow.worst .fill{background:var(--warn)}
+.brow .pct{font:.82rem var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.callout{font-size:.88rem;border-left:3px solid var(--warn);padding-left:10px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:middle;white-space:nowrap}
+th{font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td img{width:44px;height:44px;object-fit:cover;border:1px solid var(--rule);display:block}
+td select{border:1px solid var(--ink);background:var(--paper);padding:3px 4px}
+tr.fresh td{background:var(--accent-soft)}
+.st{font:500 .72rem var(--mono);padding:2px 6px;border:1px solid currentColor}
+.st.New,.st.Requested{color:var(--warn)} .st.Shipped,.st.Confirmed{color:var(--accent)} .st.Closed,.st.Done{color:var(--ok)}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.qr{border:1.5px dashed var(--ink);padding:12px;display:grid;gap:6px;justify-items:center;text-align:center;background:#fff;color:#141c2b}
+.qr svg{width:130px;height:130px}
+.qr b{font:700 .95rem/1.15 var(--display);font-stretch:88%}
+.qr span{font:.7rem var(--mono)}
+.urlrow{display:flex;gap:8px;flex-wrap:wrap}
+.urlrow input{flex:1 1 260px;border:1px solid var(--ink);background:var(--paper);padding:8px 10px;font:.85rem var(--mono);min-width:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 14px;font-size:.9rem;max-width:calc(100% - 32px);z-index:20}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="in gut">
+  <div class="brand">Build<span>-</span>Along</div>
+  <span class="tag">Concept MVP for Mandaue Foam · not affiliated</span>
+  <nav class="mode" aria-label="View">
+    <a href="#customer" id="navC">Customer phone</a>
+    <a href="#staff" id="navS">Staff dashboard</a>
+  </nav>
+</div></header>
+
+<main class="gut">
+  <section id="vCustomer" class="cust">
+    <div class="phone" id="phone" aria-live="polite"></div>
+    <aside class="script">
+      <span class="eyebrow">Demo script · about 3 minutes</span>
+      <h2>Show it like a customer would</h2>
+      <ol>
+        <li>Pick the <b>Farid Office Desk</b>. In real life the customer scans the QR sticker on the box and lands straight on it.</li>
+        <li>Switch the language to <b>CEB</b> or <b>FIL</b>. Every instruction changes with it.</li>
+        <li>On the parts check, tap <b>Something's missing</b>. The 15 panels and hardware A–O match the printed manual. Choose a part, attach a photo and send it.</li>
+        <li>Walk through the 15 steps: drawers, cabinet, metal frame, then the final fit. The new parts slide in, labelled with the numbers and letters on the sheet.</li>
+        <li>Finish and register the warranty. Or go back to the start and book an installer.</li>
+        <li>Open <a href="#staff">Staff dashboard</a>. Your request is at the top of the list, highlighted.</li>
+      </ol>
+      <p class="note">Everything you enter stays in this browser. The dashboard starts with sample records so it doesn't look empty. You can reset them from the dashboard.</p>
+      <p class="small">The Farid Office Desk's steps, part numbers, sizes and hardware counts follow Mandaue Foam's own assembly manual (item 116525 &amp; 116526). The other three products use illustrative steps. Names, prices and links come from mandauefoam.ph (Dec 2026).</p>
+    </aside>
+  </section>
+
+  <section id="vStaff" class="staff" hidden>
+    <div class="shead">
+      <div style="display:grid;gap:6px"><span class="eyebrow">Mandaue Foam · customer service view</span><h2>Build-Along dashboard</h2></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" id="sampleBadge">Includes sample data</span><button class="btn" id="reset">Reset demo data</button></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="cols">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <h3>Where customers get stuck</h3>
+          <select id="funnelProd" aria-label="Product" style="border:1px solid var(--ink);background:var(--paper);padding:5px 8px"></select>
+        </div>
+        <p class="small">Share of people who started the guide and reached each step.</p>
+        <div class="bars" id="funnel"></div>
+        <p class="callout" id="funnelNote"></p>
+      </div>
+      <div class="panel">
+        <h3>Warranty registrations</h3>
+        <div class="tbl"><table><thead><tr><th>Product</th><th>Registered</th><th>Avg. ease</th><th>Finished guides</th></tr></thead><tbody id="warrT"></tbody></table></div>
+        <p class="small">Ease is the 1–5 rating customers give on the last screen.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Part requests</h3>
+      <div class="tbl"><table><thead><tr><th>Ref</th><th>Received</th><th>Product</th><th>Part</th><th>Problem</th><th>Qty</th><th>Customer</th><th>Mobile</th><th>Receipt</th><th>Photo</th><th>Status</th></tr></thead><tbody id="prT"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h3>Installer bookings</h3>
+      <div class="tbl"><table><thead><tr><th>Ref</th><th>Received</th><th>Product</th><th>City</th><th>Date</th><th>Time</th><th>Customer</th><th>Mobile</th><th>Status</th></tr></thead><tbody id="ibT"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h3>QR stickers for the boxes</h3>
+      <p class="small">Each code opens that product's guide. Host this page first, then paste its link here so the codes point to it.</p>
+      <div class="urlrow"><input id="baseUrl" aria-label="Hosted link"><button class="btn" id="applyUrl">Update codes</button></div>
+      <div class="qrs" id="qrs"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- content ---------- */
+const L={
+ en:{start:"Start building",orInstall:"Rather not build it yourself?",book:"Book an installer",partsTitle:"Check the box first",partsHint:"Tick each part as you find it. Letters are printed on every panel.",allThere:"Everything's here",missing:"Something's missing or damaged",step:"Step",of:"of",back:"Back",next:"Next",finish:"I'm done",doneTitle:"Nice work!",doneHint:"Register your warranty and tell us how it went.",rate:"How easy was it?",register:"Register warranty",report:"Report a part problem",time:"Time",people:"People",steps:"Steps",tools:"Tools",send:"Send request",name:"Your name",mobile:"Mobile number",receipt:"Receipt or order no.",issue:"Problem",photo:"Photo (optional)",qty:"How many",part:"Part",city:"City",date:"Preferred date",slot:"Time",address:"Address",confirmBook:"Request booking",ref:"Your reference",home:"Back to the guide",missingO:"Missing",damagedO:"Damaged",wrongO:"Wrong part",am:"Morning (9–12)",pm:"Afternoon (1–5)",pick:"Which product are you building?",pickHint:"Normally the QR code on the box opens the right guide for you.",sentPart:"We've got your request. Customer service will text you when the part ships.",sentBook:"We've got your booking request. The branch will text you to confirm the time.",sentWarr:"Your warranty is registered. Thanks for building with us.",fee:"Installer fee is quoted by the branch.",other:"Choose another product",cancel:"Cancel",need:"Fill in your name and mobile number."},
+ fil:{start:"Simulan ang pagbuo",orInstall:"Ayaw mong buuin?",book:"Mag-book ng installer",partsTitle:"Suriin muna ang kahon",partsHint:"I-tsek ang bawat piyesa kapag nakita mo. May letra ang bawat panel.",allThere:"Kumpleto lahat",missing:"May kulang o sira",step:"Hakbang",of:"sa",back:"Bumalik",next:"Susunod",finish:"Tapos na ako",doneTitle:"Ang galing!",doneHint:"I-register ang warranty at sabihin kung kumusta.",rate:"Gaano kadali?",register:"I-register ang warranty",report:"Mag-report ng problema sa piyesa",time:"Oras",people:"Tao",steps:"Hakbang",tools:"Gamit",send:"Ipadala",name:"Pangalan",mobile:"Numero ng mobile",receipt:"Resibo o order no.",issue:"Problema",photo:"Litrato (opsyonal)",qty:"Ilan",part:"Piyesa",city:"Lungsod",date:"Gustong petsa",slot:"Oras",address:"Address",confirmBook:"I-request ang booking",ref:"Reference mo",home:"Balik sa gabay",missingO:"Kulang",damagedO:"Sira",wrongO:"Maling piyesa",am:"Umaga (9–12)",pm:"Hapon (1–5)",pick:"Anong produkto ang bubuuin mo?",pickHint:"Karaniwan, ang QR code sa kahon ang magbubukas ng tamang gabay.",sentPart:"Natanggap namin ang request mo. Ite-text ka ng customer service kapag naipadala na ang piyesa.",sentBook:"Natanggap namin ang booking mo. Ite-text ka ng branch para kumpirmahin ang oras.",sentWarr:"Naka-register na ang warranty mo. Salamat!",fee:"Ang branch ang magbibigay ng presyo ng installer.",other:"Pumili ng ibang produkto",cancel:"Kanselahin",need:"Ilagay ang pangalan at numero ng mobile."},
+ ceb:{start:"Sugdi ang pag-assemble",orInstall:"Dili ka gusto mo-assemble?",book:"Pag-book og installer",partsTitle:"Susiha una ang kahon",partsHint:"I-tsek ang matag piyesa kung makita na nimo. Naay letra ang matag panel.",allThere:"Kompleto tanan",missing:"Naay kulang o guba",step:"Lakang",of:"sa",back:"Balik",next:"Sunod",finish:"Human na ko",doneTitle:"Nindot kaayo!",doneHint:"I-register ang warranty ug sultihi mi kung unsa ka sayon.",rate:"Unsa ka sayon?",register:"I-register ang warranty",report:"I-report ang problema sa piyesa",time:"Oras",people:"Tawo",steps:"Lakang",tools:"Gamit",send:"Ipadala",name:"Ngalan",mobile:"Numero sa mobile",receipt:"Resibo o order no.",issue:"Problema",photo:"Litrato (opsyonal)",qty:"Pila",part:"Piyesa",city:"Siyudad",date:"Gusto nga petsa",slot:"Oras",address:"Address",confirmBook:"I-request ang booking",ref:"Imong reference",home:"Balik sa giya",missingO:"Kulang",damagedO:"Guba",wrongO:"Sayop nga piyesa",am:"Buntag (9–12)",pm:"Hapon (1–5)",pick:"Unsang produkto imong i-assemble?",pickHint:"Kasagaran, ang QR code sa kahon ang moabli sa sakto nga giya.",sentPart:"Nadawat namo imong request. I-text ka sa customer service kung napadala na ang piyesa.",sentBook:"Nadawat namo imong booking. I-text ka sa branch aron kumpirmahon ang oras.",sentWarr:"Na-register na imong warranty. Salamat!",fee:"Ang branch ang mohatag sa presyo sa installer.",other:"Pili og laing produkto",cancel:"Kanselahon",need:"Ibutang ang ngalan ug numero sa mobile."}
+};
+const HW={
+  cam:{n:"Cam lock",d:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 11h8" stroke="currentColor" stroke-width="1.6"/>'},
+  bolt:{n:"Cam bolt",d:'<path d="M3 11h11M14 8v6M17 9v4" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M5 9l1 4M8 9l1 4M11 9l1 4" stroke="currentColor"/>'},
+  dowel:{n:"Wooden dowel 8×30 mm",d:'<rect x="3" y="8" width="16" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>'},
+  screw:{n:"Wood screw 4×30 mm",d:'<path d="M3 8v6M3 11h14l3 0" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M6 9l1 4M9 9l1 4M12 9l1 4M15 9l1 4" stroke="currentColor"/>'},
+  m6:{n:"Bolt M6×40 mm",d:'<path d="M3 7v8h3V7zM6 11h13" stroke="currentColor" stroke-width="1.6" fill="none"/>'},
+  nail:{n:"Panel nail",d:'<path d="M4 8v6M4 11h15" stroke="currentColor" stroke-width="1.6" fill="none"/>'},
+  pin:{n:"Shelf pin",d:'<path d="M4 11h9M13 8v6h4" stroke="currentColor" stroke-width="1.6" fill="none"/>'},
+  washer:{n:"Washer",d:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11" cy="11" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>'},
+  foot:{n:"Leveling foot",d:'<path d="M11 3v8" stroke="currentColor" stroke-width="1.6"/><path d="M5 12h12l-2 6H7z" fill="none" stroke="currentColor" stroke-width="1.6"/>'},
+  allen:{n:"Allen key",d:'<path d="M5 5l9 9v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+  rail:{n:"Drawer slide",d:'<rect x="2" y="9" width="18" height="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="11" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/>'},
+  nut:{n:"Barrel nut",d:'<rect x="6" y="6" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11" cy="11" r="2.5" fill="currentColor"/>'},
+  strap:{n:"Anti-tip strap kit",d:'<path d="M3 15c4-8 12-8 16 0" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="3" cy="15" r="2" fill="currentColor"/><circle cx="19" cy="15" r="2" fill="currentColor"/>'}
+};
+/* Farid Office Desk: geometry in cm from the part sizes on page 2 of the manual; scenes follow its 15 steps. */
+const FARID=(()=>{
+  const nb=(b,f)=>({b,n:true,f}),pb=(b,t)=>({b,t}),mv=(b,dx,dy,dz)=>[b[0],b[1]+dx,b[2]+dy,b[3]+dz,b[4],b[5],b[6]];
+  const peg=(x,y)=>nb(["G",x,y,1.5,0.8,0.8,4],[0,0,10]);
+  const sL=["13",0,0,0,1.5,35,9],sR=["14",23.2,0,0,1.5,35,9],bk=["12",1.5,0,0,21.7,1.5,9],bt=["15",0.8,0.5,1,23.1,34.2,0.3],fr=["11",-0.8,35,-1.5,26.3,1.5,14.5],nL=["N",-0.6,2,3.5,0.6,31,1.5],nR=["N",24.7,2,3.5,0.6,31,1.5];
+  const b6=["6",0,0,0,30,48,1.5],s9=["9",0,0,1.5,1.5,47.6,30],s10=["10",28.5,0,1.5,1.5,47.6,30],b8=["8",1.5,0,1.5,27,1.5,30],t7=["7",0,0,31.5,30,48,1.5];
+  const rails=[["M",1.5,4,8,0.6,42,1.5],["M",1.5,4,22.5,0.6,42,1.5],["M",27.9,4,8,0.6,42,1.5],["M",27.9,4,22.5,0.6,42,1.5]];
+  const endf=(id,x,h)=>[[id,x,0,1,2,2,h],[id,x,45.6,1,2,2,h],[id,x,2,h-1,2,43.6,2],[id,x,2,12,2,43.6,2]];
+  const f1=endf("1",0,72.5),f2=endf("2",93.6,41);
+  const r3=y=>[["3",2,y,71.5,61.6,2,2],["3",63.6,y,42,2,2,31.5],["3",65.6,y,40,28,2,2]];
+  const rail3=[...r3(0),...r3(45.6)],r4=[["4",2,22.8,12,91.6,2,2]];
+  const feet=[["E",0.2,0.2,0,1.6,1.6,1],["E",0.2,45.8,0,1.6,1.6,1],["E",93.8,0.2,0,1.6,1.6,1],["E",93.8,45.8,0,1.6,1.6,1]];
+  const frame=[...f1,...f2,...rail3,...r4,...feet];
+  const cab=[b6,s9,s10,b8,t7,...rails].map(b=>mv(b,65.6,0,42));
+  const top5=["5",-4.4,0,73.5,70,48,1.5];
+  const drawer=z=>[["11",67.45,48,z,26.3,1.5,14.5],["13",68.25,12,z+1.5,24.7,36,9]];
+  const drawers=[...drawer(43.8),...drawer(58.8)];
+  return{final:[...frame,...cab,top5,...drawers],scenes:[
+    [nb(["M",0,0,0,40,0.8,3.5]),nb(["N",6,5,0.5,34,0.8,2.5],[-6,-5,0])],
+    [nb(["11",0,0,0,26.3,14.5,1.5]),peg(2.5,3),peg(4.5,3),peg(21,3),peg(23,3)],
+    [nb(bk),nb(sL,[-10,0,0]),nb(sR,[10,0,0])],
+    [pb(sL),pb(sR),pb(bk),nb(bt,[0,30,0])],
+    [pb(sL),pb(sR),pb(bk),pb(bt),nb(fr,[0,12,0])],
+    [pb(sL),pb(sR),pb(bk),pb(bt),pb(fr),nb(nL,[-10,0,0]),nb(nR,[10,0,0])],
+    [pb(s9,1),pb(s10,1),nb(rails[0],[8,0,0]),nb(rails[1],[8,0,0]),nb(rails[2],[-8,0,0]),nb(rails[3],[-8,0,0])],
+    [pb(s9),pb(s10),...rails.map(r=>pb(r)),nb(b8,[0,-20,0])],
+    [pb(b6,1),pb(["7",36,0,0,30,48,1.5],1),peg(3,4),peg(3,42),peg(26,4),peg(26,42),peg(14,3),peg(14,43),peg(39,22),peg(62,22)],
+    [pb(b6),...[s9,s10,b8,...rails].map(b=>nb(b,[0,0,20]))],
+    [pb(b6),pb(s9),pb(s10),pb(b8),...rails.map(r=>pb(r)),nb(t7,[0,0,18])],
+    [...f1.map(b=>nb(b)),...f2.map(b=>nb(b)),...rail3.map(b=>nb(b,[0,0,15])),...r4.map(b=>nb(b,[0,0,10])),...feet.map(b=>nb(b,[0,0,-6]))],
+    frame.map(b=>pb(b,b[0]==="3")),
+    [...frame.map(b=>pb(b)),...cab.map(b=>({b,n:true,f:[0,0,25],nt:true})),nb(top5,[0,0,25])],
+    [...frame.map(b=>pb(b)),...cab.map(b=>pb(b)),pb(top5),...drawers.map(b=>({b,n:true,f:[0,22,0],nt:b[0]!=="11"}))]
+  ]};
+})();
+const P={
+  farid:{name:"Farid Office Desk with Drawer",price:null,url:"https://mandauefoam.ph/products/farid-office-desk",
+    manual:"https://cdn.shopify.com/s/files/1/0078/2555/5571/files/116525-6_-AI-_FARID_OFFICE_DESK_WITH_DRAWER.pdf?v=1765509827",codes:"116525 & 116526",
+    time:"~75 min",people:"1–2",tools:"Allen key (L) is in the box. You also need a Phillips screwdriver.",final:FARID.final,
+    parts:[["1","End frame, tall · 735×476 mm",1],["2","End frame, short · 420×476 mm",1],["3","Top rail, stepped · 956×367 mm",2],["4","Bottom rail · 956×85 mm",1],["5","Desktop · 700×480 mm",1],["6","Cabinet bottom · 300×480 mm",1],["7","Cabinet top · 300×480 mm",1],["8","Cabinet back · 267×300 mm",1],["9","Cabinet side · 476×300 mm",1],["10","Cabinet side · 476×300 mm",1],["11","Drawer front · 263×145 mm",2],["12","Drawer back · 217×90 mm",2],["13","Drawer side · 350×90 mm",2],["14","Drawer side · 350×90 mm",2],["15","Drawer bottom · 342×227 mm",2]],
+    hwList:[["A","Bolt M6×15 mm",8,"m6"],["B","Bolt M6×30 mm",16,"m6"],["C","Bolt M6×40 mm",4,"m6"],["D","Washer Ø16 mm",4,"washer"],["E","Leveling foot M8",4,"foot"],["F","Screw ST3×12 mm",24,"screw"],["G","Cam bolt M6×40 mm",20,"bolt"],["H","Cam lock Ø15 mm",20,"cam"],["I","Wooden dowel Ø8×35 mm",16,"dowel"],["J","Screw Ø7×38 mm",4,"screw"],["K","Screw ST5×45 mm",8,"screw"],["L","Allen key",1,"allen"],["M","Drawer slide, outer rail",4,"rail"],["N","Drawer slide, inner rail",4,"rail"],["O","Barrel nut M6",8,"nut"]],
+    steps:[
+      {scene:FARID.scenes[0],hw:{M:4,N:4},t:{en:"Split each drawer slide into its outer rail (M) and inner rail (N): pull it open, press the release tab and slide the two apart. Do all 4 slides.",fil:"Paghiwalayin ang bawat drawer slide sa outer rail (M) at inner rail (N): hilahin, pindutin ang release tab, at paghiwalayin. Gawin sa lahat ng 4 na slide.",ceb:"Bulaga ang matag drawer slide ngadto sa outer rail (M) ug inner rail (N): ibira, pugsa ang release tab, ug bulagon. Buhata sa tanang 4 ka slide."}},
+      {scene:FARID.scenes[1],hw:{G:8},t:{en:"Screw 4 cam bolts (G) into the drawer front (11). Repeat for the second drawer front.",fil:"I-turnilyo ang 4 na cam bolt (G) sa drawer front (11). Ulitin sa ikalawang drawer front.",ceb:"I-screw ang 4 ka cam bolt (G) sa drawer front (11). Balika sa ikaduhang drawer front."}},
+      {scene:FARID.scenes[2],hw:{K:8},t:{en:"Join the drawer back (12) between the drawer sides (13 and 14) with 4 screws (K). Make two of these.",fil:"Ikabit ang drawer back (12) sa pagitan ng mga drawer side (13 at 14) gamit ang 4 na turnilyo (K). Gumawa ng dalawa nito.",ceb:"Ikabit ang drawer back (12) taliwala sa mga drawer side (13 ug 14) gamit ang 4 ka screw (K). Paghimo og duha niini."}},
+      {scene:FARID.scenes[3],hw:{},t:{en:"Slide the drawer bottom (15) into the grooves until it touches the back. Do both drawers.",fil:"Isuksok ang drawer bottom (15) sa mga uka hanggang dumikit sa likod. Gawin sa dalawang drawer.",ceb:"Isulod ang drawer bottom (15) sa mga uka hangtod moabot sa likod. Buhata sa duha ka drawer."}},
+      {scene:FARID.scenes[4],hw:{H:8},t:{en:"Fit the drawer front (11) onto its cam bolts. Drop in 4 cam locks (H), arrow toward the bolt, and turn clockwise to lock. Do both drawers.",fil:"Ikabit ang drawer front (11) sa mga cam bolt nito. Ilagay ang 4 na cam lock (H), nakaturo ang arrow sa bolt, at ikutin pakanan. Gawin sa dalawang drawer.",ceb:"Ikabit ang drawer front (11) sa mga cam bolt niini. Ibutang ang 4 ka cam lock (H), ang arrow nakatudlo sa bolt, ug tuyoka pa-tuo. Buhata sa duha ka drawer."}},
+      {scene:FARID.scenes[5],hw:{N:4,F:12},t:{en:"Screw an inner rail (N) to each side of both drawers, 3 small screws (F) per rail.",fil:"I-turnilyo ang inner rail (N) sa bawat gilid ng dalawang drawer, 3 maliit na turnilyo (F) bawat rail.",ceb:"I-screw ang inner rail (N) sa matag kilid sa duha ka drawer, 3 ka gamay nga screw (F) matag rail."}},
+      {scene:FARID.scenes[6],hw:{M:4,F:12,G:4},t:{en:"Screw 2 outer rails (M) onto the inside of each cabinet side (9 and 10), 3 screws (F) per rail. Add 4 cam bolts (G) as shown on the sheet.",fil:"I-turnilyo ang 2 outer rail (M) sa loob ng bawat cabinet side (9 at 10), 3 turnilyo (F) bawat rail. Ilagay ang 4 na cam bolt (G) gaya ng nasa papel.",ceb:"I-screw ang 2 ka outer rail (M) sa sulod sa matag cabinet side (9 ug 10), 3 ka screw (F) matag rail. Ibutang ang 4 ka cam bolt (G) sama sa naa sa papel."}},
+      {scene:FARID.scenes[7],hw:{H:4},t:{en:"Join the cabinet back (8) to the sides (9 and 10) and lock it with 4 cam locks (H).",fil:"Ikabit ang cabinet back (8) sa mga gilid (9 at 10) at i-lock gamit ang 4 na cam lock (H).",ceb:"Ikabit ang cabinet back (8) sa mga kilid (9 ug 10) ug i-lock gamit ang 4 ka cam lock (H)."}},
+      {scene:FARID.scenes[8],hw:{G:8},t:{en:"Screw 6 cam bolts (G) into the cabinet bottom (6) and 2 into the cabinet top (7).",fil:"I-turnilyo ang 6 na cam bolt (G) sa cabinet bottom (6) at 2 sa cabinet top (7).",ceb:"I-screw ang 6 ka cam bolt (G) sa cabinet bottom (6) ug 2 sa cabinet top (7)."}},
+      {scene:FARID.scenes[9],hw:{I:8,H:6},t:{en:"Tap 8 wooden dowels (I) into the cabinet bottom (6). Lower the sides and back onto it and lock with 6 cam locks (H).",fil:"Ipasok ang 8 wooden dowel (I) sa cabinet bottom (6). Ibaba rito ang mga gilid at likod, at i-lock gamit ang 6 na cam lock (H).",ceb:"Isulod ang 8 ka wooden dowel (I) sa cabinet bottom (6). Ipaubos dinhi ang mga kilid ug likod, ug i-lock gamit ang 6 ka cam lock (H)."}},
+      {scene:FARID.scenes[10],hw:{I:8,H:2,J:4},t:{en:"Put 8 dowels (I) in the top edges. Fit the cabinet top (7), lock it with 2 cam locks (H) and drive in the 4 long screws (J).",fil:"Ilagay ang 8 dowel (I) sa itaas na gilid. Ikabit ang cabinet top (7), i-lock gamit ang 2 cam lock (H), at ikabit ang 4 na mahabang turnilyo (J).",ceb:"Ibutang ang 8 ka dowel (I) sa ibabaw nga ngilit. Ikabit ang cabinet top (7), i-lock gamit ang 2 ka cam lock (H), ug isulod ang 4 ka taas nga screw (J)."}},
+      {scene:FARID.scenes[11],hw:{C:4,D:4,A:4,O:4,E:4},t:{en:"Build the metal frame. Join the end frames (1 and 2) with the two stepped rails (3) using bolts (C) and washers (D). Add the bottom rail (4) with bolts (A) and barrel nuts (O). Screw a foot (E) into each leg. Keep everything hand-tight for now.",fil:"Buuin ang metal frame. Ikabit ang mga end frame (1 at 2) sa dalawang stepped rail (3) gamit ang bolt (C) at washer (D). Ikabit ang bottom rail (4) gamit ang bolt (A) at barrel nut (O). Ikabit ang paa (E) sa bawat binti. Huwag munang higpitan nang husto.",ceb:"Buhata ang metal frame. Ikabit ang mga end frame (1 ug 2) sa duha ka stepped rail (3) gamit ang bolt (C) ug washer (D). Ikabit ang bottom rail (4) gamit ang bolt (A) ug barrel nut (O). I-screw ang tiil (E) sa matag paa. Ayaw pa higpiti pag-ayo."}},
+      {scene:FARID.scenes[12],hw:{A:4,O:4,L:1},t:{en:"Fit the last 4 bolts (A) and barrel nuts (O) where the stepped rails (3) meet the frames. Now tighten every bolt with the Allen key (L).",fil:"Ikabit ang huling 4 na bolt (A) at barrel nut (O) kung saan nagtatagpo ang stepped rail (3) at frame. Higpitan na ang lahat ng bolt gamit ang Allen key (L).",ceb:"Ikabit ang katapusang 4 ka bolt (A) ug barrel nut (O) diin magtagbo ang stepped rail (3) ug frame. Higpiti na ang tanang bolt gamit ang Allen key (L)."}},
+      {scene:FARID.scenes[13],hw:{B:16},t:{en:"Set the cabinet on the low end of the frame and the desktop (5) on the high end. Fix both from underneath with 16 bolts (B). Two people make this easier.",fil:"Ipatong ang cabinet sa mababang bahagi ng frame at ang desktop (5) sa mataas na bahagi. Ikabit pareho mula sa ilalim gamit ang 16 na bolt (B). Mas madali kung dalawa kayo.",ceb:"Ibutang ang cabinet sa ubos nga bahin sa frame ug ang desktop (5) sa taas nga bahin. Ikabit silang duha gikan sa ilalom gamit ang 16 ka bolt (B). Mas sayon kung duha mo."}},
+      {scene:FARID.scenes[14],hw:{},t:{en:"Line up each drawer's inner rails with the cabinet's outer rails and push the drawer in until it closes. Your desk is done.",fil:"Itapat ang inner rail ng bawat drawer sa outer rail ng cabinet at itulak hanggang sumara. Tapos na ang desk mo.",ceb:"Ipahiluna ang inner rail sa matag drawer sa outer rail sa cabinet ug iduso hangtod mosira. Human na imong desk."}}
+    ]},
+  archie:{name:"Archie 90 cm Writing Desk",price:"₱4,550",was:"₱6,500",url:"https://mandauefoam.ph/products/archie-90-cm-writing-desk",time:"35 min",people:"1–2",tools:"Phillips screwdriver. Allen key is in the box.",
+    parts:[["A","Desktop",1],["B","Side panel",2],["C","Back panel",1],["D","Lower shelf",1]],hw:{bolt:8,dowel:8,cam:8,screw:4},
+    steps:[
+      {add:[["B",0,0,0,2,50,73],["B",88,0,0,2,50,73]],from:[0,0,40],hw:{bolt:8,dowel:8},t:{en:"Screw the cam bolts and wooden dowels into both side panels (B). Fingers only, no tool yet.",fil:"I-turnilyo ang mga cam bolt at wooden dowel sa dalawang side panel (B). Daliri lang muna, wala pang tool.",ceb:"I-screw ang mga cam bolt ug wooden dowel sa duha ka side panel (B). Kamot lang sa, ayaw pa gamit og tool."}},
+      {add:[["C",2,46,28,86,2,40]],from:[0,40,0],hw:{cam:4},t:{en:"Slot the back panel (C) between the sides. Drop a cam lock into each hole and turn it clockwise until it bites.",fil:"Ipasok ang back panel (C) sa pagitan ng mga gilid. Ilagay ang cam lock sa bawat butas at ikutin pakanan hanggang kumapit.",ceb:"Isulod ang back panel (C) taliwala sa mga kilid. Ibutang ang cam lock sa matag lungag ug tuyoka pa-tuo hangtod mokupot."}},
+      {add:[["D",2,4,10,86,42,2]],from:[0,-40,0],hw:{cam:4},t:{en:"Fit the lower shelf (D) onto its dowels and lock it with 4 cam locks.",fil:"Ikabit ang lower shelf (D) sa mga dowel nito at i-lock gamit ang 4 na cam lock.",ceb:"Ibutang ang lower shelf (D) sa mga dowel niini ug i-lock gamit ang 4 ka cam lock."}},
+      {add:[["A",-2,-2,73,94,54,2.5]],from:[0,0,45],hw:{screw:4},t:{en:"Lower the desktop (A) onto the frame with a helper. Drive the 4 screws in from underneath.",fil:"Dahan-dahang ibaba ang desktop (A) sa frame kasama ang katulong. Ikabit ang 4 na turnilyo mula sa ilalim.",ceb:"Hinay-hinaya pagpaubos ang desktop (A) sa frame uban sa usa ka katabang. Isulod ang 4 ka screw gikan sa ilalom."}},
+      {add:[],hw:{},t:{en:"Stand the desk upright and check it doesn't rock. Give every cam lock a final quarter turn.",fil:"Itayo ang desk at siguraduhing hindi umuuga. Bigyan ng huling quarter turn ang bawat cam lock.",ceb:"Patindoga ang desk ug siguroha nga dili mouyog. Hatagi og katapusang quarter turn ang matag cam lock."}}]},
+  amber:{name:"Amber 3 Tier Book Shelf",price:"₱3,048",was:"₱7,620",url:"https://mandauefoam.ph/products/amber-3-tier-book-shelf",time:"30 min",people:"1",tools:"Phillips screwdriver and a small hammer.",
+    parts:[["A","Top board",1],["B","Side panel",2],["C","Bottom board",1],["D","Shelf",2],["E","Back panel",1]],hw:{bolt:8,dowel:8,cam:8,pin:8,nail:16,strap:1},
+    steps:[
+      {add:[["B",0,0,0,2,30,100],["C",2,0,4,56,30,2],["B",58,0,0,2,30,100]],from:[0,0,40],hw:{bolt:4,dowel:4,cam:4},t:{en:"Lay one side panel (B) flat. Fit the bottom board (C) with dowels and 2 cam locks, then add the second side.",fil:"Ihiga ang isang side panel (B). Ikabit ang bottom board (C) gamit ang dowel at 2 cam lock, saka idagdag ang ikalawang gilid.",ceb:"Ihigda ang usa ka side panel (B). Ikabit ang bottom board (C) gamit ang dowel ug 2 ka cam lock, dayon idugang ang ikaduhang kilid."}},
+      {add:[["D",2,0,36,56,29,2],["D",2,0,66,56,29,2]],from:[0,-45,0],hw:{pin:8},t:{en:"Push the shelf pins into the marked holes, level on both sides. Rest both shelves (D) on the pins.",fil:"Itusok ang shelf pin sa mga markadong butas, magkapantay sa dalawang gilid. Ipatong ang dalawang shelf (D) sa mga pin.",ceb:"Isulod ang shelf pin sa mga markadong lungag, parehas og gitas-on sa duha ka kilid. Ipatong ang duha ka shelf (D) sa mga pin."}},
+      {add:[["A",0,0,100,60,30,2]],from:[0,0,40],hw:{bolt:4,dowel:4,cam:4},t:{en:"Fit the top board (A) onto its dowels and lock it with 4 cam locks.",fil:"Ikabit ang top board (A) sa mga dowel nito at i-lock gamit ang 4 na cam lock.",ceb:"Ibutang ang top board (A) sa mga dowel niini ug i-lock gamit ang 4 ka cam lock."}},
+      {add:[["E",0,30,0,60,0.6,102]],from:[0,45,0],hw:{nail:16},t:{en:"Square the frame, then nail on the back panel (E) with 16 nails, about one every 15 cm.",fil:"Ituwid ang frame, saka ipako ang back panel (E) gamit ang 16 na pako, mga isa bawat 15 cm.",ceb:"Tul-ira ang frame, dayon ilansang ang back panel (E) gamit ang 16 ka lansang, mga usa matag 15 cm."}},
+      {add:[],hw:{strap:1},t:{en:"Fix the anti-tip strap to the wall. A loaded shelf can tip forward.",fil:"Ikabit sa dingding ang anti-tip strap. Puwedeng tumumba paharap ang shelf na may laman.",ceb:"Ikabit sa bungbong ang anti-tip strap. Mahimong matumba paatubangan ang shelf nga puno og sulod."}}]},
+  gabler:{name:"Gabler Coffee Table",price:"₱4,305",was:"₱6,150",url:"https://mandauefoam.ph/products/gabler-coffee-table",time:"20 min",people:"1",tools:"Allen key is in the box.",
+    parts:[["A","Tabletop",1],["B","Leg",4],["C","Lower shelf",1]],hw:{m6:12},
+    steps:[
+      {add:[["B",0,0,0,5,5,42],["B",95,0,0,5,5,42],["B",0,45,0,5,5,42],["B",95,45,0,5,5,42],["C",5,5,10,90,40,2]],from:[0,0,35],hw:{m6:8},t:{en:"Bolt the four legs (B) to the corners of the lower shelf (C) with 8 bolts. Leave them a little loose for now.",fil:"I-bolt ang apat na paa (B) sa mga sulok ng lower shelf (C) gamit ang 8 bolt. Huwag munang higpitan nang husto.",ceb:"I-bolt ang upat ka tiil (B) sa mga eskina sa lower shelf (C) gamit ang 8 ka bolt. Ayaw pa higpiti pag-ayo."}},
+      {add:[["A",-3,-3,42,106,56,3]],from:[0,0,40],hw:{m6:4},t:{en:"Place the tabletop (A) on the legs and fix it with 4 bolts.",fil:"Ipatong ang tabletop (A) sa mga paa at ikabit gamit ang 4 na bolt.",ceb:"Ipatong ang tabletop (A) sa mga tiil ug ikabit gamit ang 4 ka bolt."}},
+      {add:[],hw:{},t:{en:"Tighten every bolt in a cross pattern so the table sits flat.",fil:"Higpitan ang bawat bolt nang pa-ekis para pantay ang mesa.",ceb:"Higpiti ang matag bolt sa pa-ekis aron patag ang lamesa."}}]},
+  dolly:{name:"Dolly Office Chair Low Back",price:"₱4,865",was:"₱6,950",url:"https://mandauefoam.ph/products/dolly-office-chair-low-back",time:"15 min",people:"1",tools:"Allen key is in the box.",
+    parts:[["A","Seat",1],["B","Backrest",1],["C","Tilt mechanism",1],["D","Gas lift",1],["E","Star base",1],["F","Caster",5]],hw:{m6:6},
+    steps:[
+      {add:[["E",0,27,6,60,6,4],["E",27,0,6,6,60,4],["F",-2,27,0,6,6,6],["F",56,27,0,6,6,6],["F",27,-2,0,6,6,6],["F",27,56,0,6,6,6]],from:[0,0,30],hw:{},t:{en:"Push the casters (F) into the star base (E) until they click.",fil:"Itulak ang mga caster (F) sa star base (E) hanggang mag-click.",ceb:"Iduso ang mga caster (F) sa star base (E) hangtod mo-click."}},
+      {add:[["D",27,27,10,6,6,26]],from:[0,0,40],hw:{},t:{en:"Drop the gas lift (D) into the centre of the base. Keep its cap on for now.",fil:"Ilagay ang gas lift (D) sa gitna ng base. Huwag munang tanggalin ang takip.",ceb:"Ibutang ang gas lift (D) sa tunga sa base. Ayaw pa kuhaa ang takob."}},
+      {add:[["C",20,20,36,20,20,4],["A",6,6,40,48,46,8]],from:[0,0,40],hw:{m6:4},t:{en:"Bolt the tilt mechanism (C) under the seat (A) with 4 bolts, lever to the right. Remove the cap and set the seat on the gas lift.",fil:"I-bolt ang tilt mechanism (C) sa ilalim ng upuan (A) gamit ang 4 na bolt, nakaturo pakanan ang lever. Tanggalin ang takip at ipatong ang upuan sa gas lift.",ceb:"I-bolt ang tilt mechanism (C) sa ilalom sa lingkoranan (A) gamit ang 4 ka bolt, ang lever pa-tuo. Kuhaa ang takob ug ipatong ang lingkoranan sa gas lift."}},
+      {add:[["B",8,50,52,44,5,32]],from:[0,40,0],hw:{m6:2},t:{en:"Slide the backrest (B) onto the seat bracket and fix it with 2 bolts. Sit down once to lock the gas lift in.",fil:"Isuksok ang backrest (B) sa bracket ng upuan at ikabit gamit ang 2 bolt. Umupo nang isang beses para kumapit ang gas lift.",ceb:"Isulod ang backrest (B) sa bracket sa lingkoranan ug ikabit gamit ang 2 ka bolt. Lingkod kausa aron mokupot ang gas lift."}}]}
+};
+const CITIES=["Mandaue City","Cebu City","Lapu-Lapu City","Talisay City","Antipolo","Other"];
+
+/* ---------- store (this browser only) ---------- */
+const KEY="mf-buildalong-v2";
+let DB;
+function blank(){return{parts:[],books:[],warr:[],events:[],seeded:false}}
+function loadDB(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.events){DB=blank();seed()}}
+function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("This browser won't save data. The demo still works until you reload.")}}
+function rng(s){return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function seed(){
+  const r=rng(7),now=Date.now(),day=864e5;
+  const drop={farid:[1,.98,.96,.95,.93,.9,.88,.87,.86,.83,.81,.79,.76,.55,.53],archie:[1,.92,.86,.58,.55],amber:[1,.9,.85,.62,.48],gabler:[1,.88,.84],dolly:[1,.95,.71,.68]};
+  const n={farid:64,archie:46,amber:38,gabler:29,dolly:41};
+  for(const k in drop){for(let i=0;i<n[k];i++){const sid=k+"-s"+i,t=now-Math.floor(r()*14*day);DB.events.push({sid,p:k,type:"start",t});let reach=0;for(let s=0;s<drop[k].length;s++){if(r()<drop[k][s]/(s?drop[k][s-1]:1))reach=s;else break}for(let s=0;s<=reach;s++)DB.events.push({sid,p:k,type:"step",s,t:t+s*6e4});if(reach===drop[k].length-1&&r()<.93)DB.events.push({sid,p:k,type:"finish",t:t+9e5})}}
+  DB.parts.push(
+    {ref:"PR-1038",t:now-3*day,p:"amber",part:"H5 · Panel nail",issue:"missing",qty:6,name:"Joy R. (sample)",mobile:"0917 *** 4410",receipt:"MF-88213",photo:null,status:"Shipped"},
+    {ref:"PR-1039",t:now-2*day,p:"archie",part:"B · Side panel",issue:"damaged",qty:1,name:"Mark A. (sample)",mobile:"0928 *** 0193",receipt:"LZD-55102",photo:null,status:"New"},
+    {ref:"PR-1040",t:now-day/2,p:"dolly",part:"F · Caster",issue:"missing",qty:1,name:"Liza T. (sample)",mobile:"0995 *** 7781",receipt:"SHP-20931",photo:null,status:"New"},
+    {ref:"PR-1041",t:now-day/4,p:"farid",part:"H · Cam lock Ø15 mm",issue:"missing",qty:2,name:"Ana V. (sample)",mobile:"0917 *** 3348",receipt:"MF-90457",photo:null,status:"New"});
+  DB.books.push(
+    {ref:"IB-2014",t:now-2*day,p:"archie",city:"Mandaue City",date:new Date(now+2*day).toISOString().slice(0,10),slot:"am",name:"Paolo C. (sample)",mobile:"0917 *** 2209",status:"Confirmed"},
+    {ref:"IB-2015",t:now-day,p:"amber",city:"Antipolo",date:new Date(now+3*day).toISOString().slice(0,10),slot:"pm",name:"Grace M. (sample)",mobile:"0939 *** 6512",status:"Requested"});
+  DB.books.push({ref:"IB-2016",t:now-day/3,p:"farid",city:"Cebu City",date:new Date(now+4*day).toISOString().slice(0,10),slot:"am",name:"Rico D. (sample)",mobile:"0966 *** 8102",status:"Requested"});
+  const rates={farid:[4,3,4,4,3,5,4],archie:[4,3,4,5,3,4],amber:[3,4,3,4],gabler:[5,5,4,5],dolly:[4,5,4,4,5]};
+  for(const k in rates)rates[k].forEach((v,i)=>DB.warr.push({p:k,rating:v,t:now-i*day,name:"(sample)"}));
+  DB.seeded=true;saveDB();
+}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let tt;function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)}
+function nextRef(list,prefix,start){const nums=list.map(x=>+x.ref.split("-")[1]);return prefix+"-"+(Math.max(start,...nums)+1)}
+
+/* ---------- isometric drawing ---------- */
+const C=Math.cos(Math.PI/6),S=Math.sin(Math.PI/6);
+const pr=(x,y,z)=>[(x-y)*C,(x+y)*S-z];
+function bounds(bx){let a=[1e9,1e9,-1e9,-1e9];for(const b of bx){const[,x,y,z,w,d,h]=b;for(const X of[x,x+w])for(const Y of[y,y+d])for(const Z of[z,z+h]){const[u,v]=pr(X,Y,Z);a[0]=Math.min(a[0],u);a[1]=Math.min(a[1],v);a[2]=Math.max(a[2],u);a[3]=Math.max(a[3],v)}}return a}
+const poly=(pts,k)=>pts.map(p=>pr(...p).map(n=>(n*k).toFixed(1)).join(",")).join(" ");
+function boxSVG(b,k,isNew){const[,x,y,z,w,d,h]=b,f=isNew?["--n1","--n2","--n3"]:["--f1","--f2","--f3"];
+  return `<polygon class="face" style="fill:var(${f[2]})" points="${poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],k)}"/><polygon class="face" style="fill:var(${f[1]})" points="${poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],k)}"/><polygon class="face" style="fill:var(${f[0]})" points="${poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],k)}"/>`}
+/* Painter's order: a box goes first when it sits fully behind, beside-left or below another box it overlaps on screen. */
+function order(items){
+  const m=q=>q[1]+q[4]/2+q[2]+q[5]/2+q[3]+q[6]/2,n=items.length,sb=items.map(it=>bounds([it.b])),adj=items.map(()=>[]),deg=new Array(n).fill(0);
+  const beh=(a,b)=>a[1]+a[4]<=b[1]+1e-6||a[2]+a[5]<=b[2]+1e-6||a[3]+a[6]<=b[3]+1e-6;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const A=sb[i],B=sb[j];if(A[2]<=B[0]||B[2]<=A[0]||A[3]<=B[1]||B[3]<=A[1])continue;if(beh(items[i].b,items[j].b)&&!beh(items[j].b,items[i].b)){adj[i].push(j);deg[j]++}}
+  const out=[],done=new Array(n).fill(false);
+  while(out.length<n){let pick=-1;for(let i=0;i<n;i++)if(!done[i]&&deg[i]<=0&&(pick<0||m(items[i].b)<m(items[pick].b)))pick=i;
+    if(pick<0)for(let i=0;i<n;i++)if(!done[i]&&(pick<0||m(items[i].b)<m(items[pick].b)))pick=i;
+    done[pick]=true;out.push(items[pick]);for(const j of adj[pick])deg[j]--}
+  return out;
+}
+function isoSVG(pk,upto,opts={}){
+  const p=P[pk],k=4,pad=opts.pad??50,plain=!!opts.plain;let items,frame;
+  if(p.final){items=plain?p.final.map(b=>({b})):p.steps[upto].scene;frame=items.map(i=>i.b)}
+  else{items=[];p.steps.forEach((s,i)=>{if(i<=upto)s.add.forEach(b=>items.push({b,n:!plain&&i===upto,f:s.from}))});frame=p.steps.flatMap(s=>s.add)}
+  const bb=bounds(frame),vb=[bb[0]*k-pad,bb[1]*k-pad,(bb[2]-bb[0])*k+pad*2,(bb[3]-bb[1])*k+pad*2];
+  let out="",tags=[];
+  for(const it of order(items)){let off="";if(it.n&&it.f){const[u,v]=pr(...it.f);off=`transform:translate(${(u*k).toFixed(1)}px,${(v*k).toFixed(1)}px)`}
+    out+=`<g class="part${it.n?" new":""}" style="${off}">${boxSVG(it.b,k,it.n)}</g>`;
+    if((it.n&&!it.nt)||it.t){const[id,x,y,z,w,d,h]=it.b;if(!tags.find(t=>t.id===id)){const[u,v]=pr(x+w/2,y+d/2,z+h);tags.push({id,u:u*k,v:v*k})}}}
+  const r=Math.max(11,vb[2]/30).toFixed(1),fs=(r*1.1).toFixed(1);
+  out+=tags.map(t=>`<g class="tag"><circle cx="${t.u}" cy="${t.v}" r="${r}"/><text x="${t.u}" y="${t.v}" style="font-size:${fs}px">${t.id}</text></g>`).join("");
+  return `<svg class="iso" viewBox="${vb.join(" ")}" role="img" aria-label="${esc(p.name)} drawing">${out}</svg>`;
+}
+
+/* ---------- customer app ---------- */
+let lang="en",cur=null,screen="pick",step=0,sid=null,overlay=null,rating=0,photo=null,reportPart="";
+const ticked={};
+try{const v=localStorage.getItem("mf-buildalong-lang");if(L[v])lang=v}catch(e){}
+const t=k=>L[lang][k];
+function log(type,extra={}){if(!cur)return;DB.events.push({sid,p:cur,type,t:Date.now(),...extra});saveDB()}
+function langBar(){return `<div class="lang" role="group" aria-label="Language">${["en","fil","ceb"].map(l=>`<button data-l="${l}" aria-pressed="${l===lang}">${l.toUpperCase()}</button>`).join("")}</div>`}
+function hwRows(p){return p.hwList?p.hwList.map(([id,n,q])=>({id,n,q})):Object.entries(p.hw).map(([h,q],i)=>({id:"H"+(i+1),n:HW[h].n,q}))}
+function partLabel(p,id){const pt=p.parts.find(x=>x[0]===id);if(pt)return `${id} · ${pt[1]}`;const h=hwRows(p).find(x=>x.id===id);return h?`${h.id} · ${h.n}`:""}
+function priceLine(q){return q.price?`${q.price} · was ${q.was}`:"Price on mandauefoam.ph"}
+function hwChip(p,h,n){const hl=p.hwList&&p.hwList.find(x=>x[0]===h);const name=hl?`${h} · ${hl[1]}`:HW[h].n,ic=HW[hl?hl[3]:h].d;return `<span class="chip"><svg viewBox="0 0 22 22">${ic}</svg>${esc(name)} ×${n}</span>`}
+function renderPhone(){
+  const ph=$("#phone"),p=cur&&P[cur];let top,body,foot="";
+  top=`<div class="ph-top"><span class="pname">${p?esc(p.name):"Build-Along"}</span>${langBar()}</div>`;
+  if(screen==="pick"){
+    body=`<h3>${t("pick")}</h3><p class="small">${t("pickHint")}</p><div class="prodgrid">${Object.entries(P).map(([k,q])=>`<button class="prodbtn" data-pick="${k}">${isoSVG(k,q.steps.length-1,{plain:true,pad:10})}<span><b>${esc(q.name)}</b><span class="price">${priceLine(q)}${q.manual?" · official manual":""}</span></span></button>`).join("")}</div>`;
+  }else if(screen==="intro"){
+    body=`${isoSVG(cur,p.steps.length-1,{plain:true})}<div class="meta"><div><span class="small">${t("time")}</span><b>${p.time}</b></div><div><span class="small">${t("people")}</span><b>${p.people}</b></div><div><span class="small">${t("steps")}</span><b>${p.steps.length}</b></div></div><p class="small"><b>${t("tools")}:</b> ${esc(p.tools)}</p><div style="display:grid;gap:6px"><span class="small">${t("orInstall")}</span><button class="btn" data-go="book">${t("book")}</button></div><button class="btn ghost" data-go="pick">${t("other")}</button><a class="small" href="${p.url}" target="_blank" rel="noopener">${esc(p.name)} on mandauefoam.ph ↗</a>${p.manual?`<a class="small" href="${p.manual}" target="_blank" rel="noopener">Printed assembly manual, item ${p.codes} (PDF) ↗</a>`:""}`;
+    foot=`<button class="btn primary" data-go="parts">${t("start")}</button>`;
+  }else if(screen==="parts"){
+    const tk=ticked[cur]||(ticked[cur]={});
+    const rows=p.parts.map(([id,n,q])=>({id,n,q})).concat(hwRows(p));
+    body=`<h3>${t("partsTitle")}</h3><p class="small">${t("partsHint")}</p><ul class="plist">${rows.map(r=>`<li class="${tk[r.id]?"ok":""}"><input type="checkbox" id="tk-${cur}-${r.id}" data-tick="${r.id}" ${tk[r.id]?"checked":""} aria-label="${esc(r.n)}"><span class="id">${r.id}</span><span class="nm">${esc(r.n)}</span><span class="q">×${r.q}</span></li>`).join("")}</ul><button class="btn" data-go="report">${t("missing")}</button>`;
+    foot=`<button class="btn" data-go="intro">${t("back")}</button><button class="btn primary" data-go="step0">${t("allThere")}</button>`;
+  }else if(screen==="step"){
+    const s=p.steps[step],last=step===p.steps.length-1;
+    body=`<div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div class="stepno">${t("step")} ${step+1} <small>${t("of")} ${p.steps.length}</small></div></div><div class="prog">${p.steps.map((_,i)=>`<span class="${i<step?"done":i===step?"on":""}"></span>`).join("")}</div>${isoSVG(cur,step)}<p class="say">${esc(s.t[lang])}</p><div class="chips">${Object.entries(s.hw).map(([h,n])=>hwChip(p,h,n)).join("")}</div><button class="btn ghost" data-go="report">${t("report")}</button>`;
+    foot=`<button class="btn" data-go="prev">${t("back")}</button><button class="btn primary" data-go="${last?"done":"next"}">${last?t("finish"):t("next")}</button>`;
+  }else if(screen==="done"){
+    body=`${isoSVG(cur,p.steps.length-1,{plain:true})}<h3>${t("doneTitle")}</h3><p class="small">${t("doneHint")}</p><span class="small">${t("rate")}</span><div class="stars">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" aria-pressed="${n===rating}">${n}</button>`).join("")}</div>
+      <form class="f" id="fWarr"><label>${t("name")}<input id="wName" autocomplete="name"></label><div class="row"><label>${t("mobile")}<input id="wMob" inputmode="tel" autocomplete="tel"></label><label>${t("receipt")}<input id="wRec"></label></div><label>Homecard no. (optional)<input id="wHome"></label><button class="btn primary">${t("register")}</button></form>`;
+  }
+  let ov="";
+  if(overlay==="report"){
+    const rows=p.parts.map(([id,n])=>`${id} · ${n}`).concat(hwRows(p).map(r=>`${r.id} · ${r.n}`));
+    ov=`<div class="sheet-over"><div class="ph-top"><span class="pname">${t("report")}</span><button class="btn ghost" data-go="close">${t("cancel")}</button></div><div class="ph-body"><form class="f" id="fPart">
+      <label>${t("part")}<select id="rPart">${rows.map(r=>`<option ${r===reportPart?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
+      <div class="row"><label>${t("issue")}<select id="rIssue"><option value="missing">${t("missingO")}</option><option value="damaged">${t("damagedO")}</option><option value="wrong">${t("wrongO")}</option></select></label><label>${t("qty")}<input id="rQty" type="number" min="1" value="1"></label></div>
+      <label>${t("photo")}<input id="rPhoto" type="file" accept="image/*"></label>${photo?`<img class="thumb" src="${photo}" alt="">`:""}
+      <label>${t("name")}<input id="rName" autocomplete="name"></label><div class="row"><label>${t("mobile")}<input id="rMob" inputmode="tel" autocomplete="tel"></label><label>${t("receipt")}<input id="rRec"></label></div>
+      <button class="btn primary">${t("send")}</button></form></div></div>`;
+  }else if(overlay==="book"){
+    const d=new Date(Date.now()+2*864e5).toISOString().slice(0,10);
+    ov=`<div class="sheet-over"><div class="ph-top"><span class="pname">${t("book")}</span><button class="btn ghost" data-go="close">${t("cancel")}</button></div><div class="ph-body"><form class="f" id="fBook">
+      <p class="small">${esc(p.name)}. ${t("fee")}</p>
+      <label>${t("city")}<select id="bCity">${CITIES.map(c=>`<option>${c}</option>`).join("")}</select></label>
+      <div class="row"><label>${t("date")}<input id="bDate" type="date" value="${d}"></label><label>${t("slot")}<select id="bSlot"><option value="am">${t("am")}</option><option value="pm">${t("pm")}</option></select></label></div>
+      <label>${t("address")}<textarea id="bAddr" rows="2"></textarea></label>
+      <label>${t("name")}<input id="bName" autocomplete="name"></label><label>${t("mobile")}<input id="bMob" inputmode="tel" autocomplete="tel"></label>
+      <button class="btn primary">${t("confirmBook")}</button></form></div></div>`;
+  }else if(overlay&&overlay.ref){
+    ov=`<div class="sheet-over"><div class="ph-body" style="justify-content:center;align-items:start;gap:16px"><div class="okmark">✓</div><p>${esc(overlay.msg)}</p>${overlay.ref!=="-"?`<div><span class="small">${t("ref")}</span><div class="ref">${esc(overlay.ref)}</div></div>`:""}<button class="btn primary" data-go="close">${t("home")}</button></div></div>`;
+  }
+  ph.innerHTML=top+`<div class="ph-body">${body}</div>`+(foot?`<div class="ph-foot">${foot}</div>`:"")+ov;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ph.querySelectorAll(".part.new").forEach(g=>g.style.transform="")));
+}
+function go(a){
+  const p=cur&&P[cur];
+  if(a==="pick"){cur=null;screen="pick"}
+  else if(a==="parts"){if(screen==="intro"){sid=cur+"-"+Date.now().toString(36);log("start")}screen="parts"}
+  else if(a==="intro"){screen="intro"}
+  else if(a==="step0"){screen="step";step=0;log("step",{s:0})}
+  else if(a==="next"){step++;log("step",{s:step})}
+  else if(a==="prev"){if(step>0)step--;else screen="parts"}
+  else if(a==="done"){screen="done";rating=0;log("finish")}
+  else if(a==="report"){overlay="report";photo=null;let id=null;if(screen==="step"){const s=p.steps[step];id=s.add?.[0]?.[0]??s.scene?.find(e=>e.n)?.b[0]??null}reportPart=id?partLabel(p,id):""}
+  else if(a==="book"){overlay="book"}
+  else if(a==="close"){overlay=null}
+  renderPhone();$("#phone").scrollIntoView({block:"nearest"});
+}
+const phone=$("#phone");
+phone.addEventListener("click",e=>{
+  const l=e.target.closest("[data-l]");if(l){lang=l.dataset.l;try{localStorage.setItem("mf-buildalong-lang",lang)}catch(x){}renderPhone();return}
+  const pk=e.target.closest("[data-pick]");if(pk){cur=pk.dataset.pick;screen="intro";renderPhone();return}
+  const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go);return}
+  const r=e.target.closest("[data-rate]");if(r){rating=+r.dataset.rate;phone.querySelectorAll("[data-rate]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.rate===rating))}
+});
+phone.addEventListener("change",e=>{
+  if(e.target.dataset.tick){(ticked[cur]||(ticked[cur]={}))[e.target.dataset.tick]=e.target.checked;e.target.closest("li").classList.toggle("ok",e.target.checked)}
+  if(e.target.id==="rPhoto"&&e.target.files[0]){const f=e.target.files[0],img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const m=480,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);photo=c.toDataURL("image/jpeg",.7);URL.revokeObjectURL(url);const keep=formVals("#fPart");renderPhone();restore(keep)};img.src=url}
+});
+function formVals(sel){const f=$(sel);if(!f)return{};const o={};f.querySelectorAll("input:not([type=file]),select,textarea").forEach(el=>o[el.id]=el.value);return o}
+function restore(o){for(const id in o){const el=document.getElementById(id);if(el)el.value=o[id]}}
+phone.addEventListener("submit",e=>{
+  e.preventDefault();const id=e.target.id,v=formVals("#"+id);
+  if(id==="fPart"){if(!v.rName.trim()||!v.rMob.trim())return toast(t("need"));
+    const ref=nextRef(DB.parts,"PR",1040);DB.parts.unshift({ref,t:Date.now(),p:cur,part:v.rPart,issue:v.rIssue,qty:+v.rQty||1,name:v.rName.trim(),mobile:v.rMob.trim(),receipt:v.rRec.trim(),photo,status:"New",fresh:true});saveDB();overlay={ref,msg:t("sentPart")}}
+  if(id==="fBook"){if(!v.bName.trim()||!v.bMob.trim())return toast(t("need"));
+    const ref=nextRef(DB.books,"IB",2015);DB.books.unshift({ref,t:Date.now(),p:cur,city:v.bCity,date:v.bDate,slot:v.bSlot,addr:v.bAddr,name:v.bName.trim(),mobile:v.bMob.trim(),status:"Requested",fresh:true});saveDB();overlay={ref,msg:t("sentBook")}}
+  if(id==="fWarr"){if(!v.wName.trim()||!v.wMob.trim())return toast(t("need"));
+    DB.warr.unshift({p:cur,rating:rating||null,t:Date.now(),name:v.wName.trim(),mobile:v.wMob.trim(),receipt:v.wRec.trim(),homecard:v.wHome.trim()});saveDB();overlay={ref:"-",msg:t("sentWarr")};screen="intro"}
+  renderPhone();
+});
+
+/* ---------- staff dashboard ---------- */
+const fmt=ms=>new Date(ms).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+function sessions(pk){const m={};for(const e of DB.events){if(pk&&e.p!==pk)continue;const s=m[e.sid]||(m[e.sid]={p:e.p,max:-1,fin:false,start:false});if(e.type==="start")s.start=true;if(e.type==="step")s.max=Math.max(s.max,e.s);if(e.type==="finish")s.fin=true}return Object.values(m).filter(s=>s.start)}
+function renderStaff(){
+  const all=sessions(),fin=all.filter(s=>s.fin).length;
+  const openP=DB.parts.filter(x=>x.status==="New").length,openB=DB.books.filter(x=>x.status==="Requested").length;
+  $("#kpis").innerHTML=[["Guides started (14 days)",all.length],["Finished",all.length?Math.round(fin/all.length*100)+"%":"–"],["Part requests to handle",openP],["Installer bookings to confirm",openB]].map(([a,b])=>`<div class="kpi"><span class="small">${a}</span><b>${b}</b></div>`).join("");
+  $("#sampleBadge").hidden=!DB.seeded;
+  const fp=$("#funnelProd").value||"archie",ss=sessions(fp),p=P[fp];
+  const reach=p.steps.map((_,i)=>ss.filter(s=>s.max>=i).length),base=ss.length||1;
+  let worst=1,wd=-1;for(let i=1;i<reach.length;i++){const d=(reach[i-1]-reach[i])/base;if(d>wd){wd=d;worst=i}}
+  $("#funnel").innerHTML=reach.map((n,i)=>{const pc=Math.round(n/base*100);return `<div class="brow${i===worst?" worst":""}"><span>Step ${i+1} · ${esc(p.steps[i].t.en.split(/[.,]/)[0].slice(0,28))}…</span><span class="track"><span class="fill" style="width:${pc}%"></span></span><span class="pct">${pc}%</span></div>`}).join("");
+  $("#funnelNote").textContent=ss.length?`Biggest drop: step ${worst+1}. ${Math.round(wd*100)}% of starters stop there. Check the instruction, the drawing or the hardware for that step first.`:"No guides started for this product yet.";
+  $("#warrT").innerHTML=Object.entries(P).map(([k,q])=>{const w=DB.warr.filter(x=>x.p===k),rs=w.filter(x=>x.rating).map(x=>x.rating);return `<tr><td>${esc(q.name)}</td><td class="mono">${w.length}</td><td class="mono">${rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1)+" / 5":"–"}</td><td class="mono">${sessions(k).filter(s=>s.fin).length}</td></tr>`}).join("");
+  const iss={missing:"Missing",damaged:"Damaged",wrong:"Wrong part"};
+  $("#prT").innerHTML=DB.parts.map((x,i)=>`<tr class="${x.fresh?"fresh":""}"><td class="mono">${esc(x.ref)}</td><td class="mono">${fmt(x.t)}</td><td>${esc(P[x.p]?.name)}</td><td>${esc(x.part)}</td><td>${iss[x.issue]||esc(x.issue)}</td><td class="mono">${+x.qty||1}</td><td>${esc(x.name)}</td><td class="mono">${esc(x.mobile)}</td><td class="mono">${esc(x.receipt)||"–"}</td><td>${x.photo&&x.photo.startsWith("data:image/")?`<img src="${x.photo}" alt="Customer photo">`:"–"}</td><td><select data-pr="${i}" aria-label="Status for ${esc(x.ref)}">${["New","Shipped","Closed"].map(s=>`<option ${s===x.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("");
+  $("#ibT").innerHTML=DB.books.map((x,i)=>`<tr class="${x.fresh?"fresh":""}"><td class="mono">${esc(x.ref)}</td><td class="mono">${fmt(x.t)}</td><td>${esc(P[x.p]?.name)}</td><td>${esc(x.city)}</td><td class="mono">${esc(x.date)}</td><td>${x.slot==="pm"?"1–5 pm":"9–12 am"}</td><td>${esc(x.name)}</td><td class="mono">${esc(x.mobile)}</td><td><select data-ib="${i}" aria-label="Status for ${esc(x.ref)}">${["Requested","Confirmed","Done"].map(s=>`<option ${s===x.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("");
+  renderQR();
+}
+$("#funnelProd").innerHTML=Object.entries(P).map(([k,q])=>`<option value="${k}">${esc(q.name)}</option>`).join("");
+$("#funnelProd").onchange=renderStaff;
+document.addEventListener("change",e=>{
+  if(e.target.dataset.pr){const x=DB.parts[+e.target.dataset.pr];x.status=e.target.value;x.fresh=false;saveDB();renderStaff();toast(`${x.ref} marked ${x.status}. A live version would text the customer.`)}
+  if(e.target.dataset.ib){const x=DB.books[+e.target.dataset.ib];x.status=e.target.value;x.fresh=false;saveDB();renderStaff();toast(`${x.ref} marked ${x.status}. A live version would text the customer.`)}
+});
+let armed=false;
+$("#reset").onclick=()=>{if(!armed){armed=true;$("#reset").textContent="Tap again to reset";setTimeout(()=>{armed=false;$("#reset").textContent="Reset demo data"},3000);return}armed=false;$("#reset").textContent="Reset demo data";DB=blank();seed();renderStaff();toast("Demo data reset to the sample records.")};
+let base=location.href.split("#")[0];
+try{const b=localStorage.getItem("mf-buildalong-base");if(b)base=b}catch(e){}
+$("#baseUrl").value=base;
+$("#applyUrl").onclick=()=>{base=$("#baseUrl").value.trim()||base;try{localStorage.setItem("mf-buildalong-base",base)}catch(e){}renderQR();toast("QR codes updated.")};
+function renderQR(){
+  $("#qrs").innerHTML=Object.entries(P).map(([k,q])=>{const url=base.split("#")[0]+"#p-"+k;let svg="";
+    if(window.qrcode){try{const qr=qrcode(0,"M");qr.addData(url);qr.make();svg=qr.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}}
+    return `<div class="qr">${svg||'<span>QR library didn\'t load</span>'}<b>${esc(q.name)}</b><span>Scan for step-by-step assembly</span><span>EN · FIL · CEB</span></div>`}).join("");
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.slice(1),staff=h==="staff";
+  $("#vStaff").hidden=!staff;$("#vCustomer").hidden=staff;
+  $("#navS").toggleAttribute("aria-current",staff);$("#navC").toggleAttribute("aria-current",!staff);
+  if(staff){$("#navS").setAttribute("aria-current","page");renderStaff()}else{$("#navC").setAttribute("aria-current","page");
+    const m=h.match(/^p-(\w+)$/);if(m&&P[m[1]]&&cur!==m[1]){cur=m[1];screen="intro";overlay=null}renderPhone()}
+}
+window.addEventListener("hashchange",route);
+window.addEventListener("storage",e=>{if(e.key===KEY){loadDB();if(location.hash==="#staff")renderStaff()}});
+loadDB();route();
+</script>
+</body>
+</html>
