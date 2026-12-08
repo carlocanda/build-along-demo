@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build-Along in Real Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* Layout: a pitch page of five "scenes". Page chrome follows the viewer's theme; each mockup keeps the fixed colours of the real object (white web page, kraft carton, printed paper). */
+:root{
+  --paper:#f5f7fa; --sheet:#ffffff; --ink:#141c2b; --muted:#5b6678; --rule:#d5dbe5; --accent:#1f4fd8; --accent-ink:#fff; --mark:#ffd84d;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  /* fixed mockup colours */
+  --web-bg:#ffffff; --web-ink:#2b2b2b; --web-muted:#777; --web-line:#e6e6e6; --kraft:#c9a274; --kraft-2:#b48d5f; --kraft-3:#9c7749; --kraft-ink:#3d2a16;
+  --f1:#ffffff; --f2:#eceff3; --f3:#d7dce3;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0c1a33;--sheet:#11234a;--ink:#e8eefb;--muted:#9db0d4;--rule:#2a4170;--accent:#7fa6ff;--accent-ink:#0c1a33;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0c1a33;--sheet:#11234a;--ink:#e8eefb;--muted:#9db0d4;--rule:#2a4170;--accent:#7fa6ff;--accent-ink:#0c1a33;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body)}
+[hidden]{display:none!important}
+img,svg{max-width:100%}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:800;font-stretch:72%;text-transform:uppercase}
+h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:750;font-stretch:82%;text-transform:uppercase}
+p{margin:0}
+a{color:var(--accent)}
+.eyebrow{font:500 .74rem/1.2 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px;display:grid;gap:72px}
+.hero{display:grid;gap:16px;max-width:780px}
+.hero .lede{font-size:1.12rem;color:var(--muted);max-width:62ch}
+.disc{font:.8rem/1.45 var(--mono);color:var(--muted);border-left:3px solid var(--mark);padding-left:10px}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;border:1.5px solid var(--ink);padding:10px 14px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--sheet)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.scene{display:grid;gap:20px}
+.scene-head{display:grid;gap:6px;max-width:720px}
+.scene-head p{color:var(--muted)}
+.notes{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:.95rem;max-width:70ch}
+.notes li::marker{font-family:var(--mono);color:var(--accent);font-weight:600}
+.pin{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#141c2b;font:700 .78rem var(--mono);box-shadow:0 0 0 2px #141c2b;flex:none}
+
+/* 1. browser */
+.browser{border:1.5px solid var(--ink);background:var(--web-bg);color:var(--web-ink);box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.chrome{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#eef0f3;border-bottom:1px solid #d9dde3}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#c9ced6}
+.url{flex:1;min-width:0;background:#fff;border:1px solid #d9dde3;border-radius:6px;padding:4px 10px;font:.8rem var(--mono);color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mocktag{font:600 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--mark);color:#141c2b;padding:3px 6px;flex:none}
+.site{padding:20px clamp(14px,3vw,32px) 28px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.crumbs{font-size:.78rem;color:var(--web-muted);margin-bottom:14px}
+.pdp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px)}
+@media (max-width:760px){.pdp{grid-template-columns:1fr}}
+.gallery{background:#f4f4f2;display:grid;place-items:center;padding:24px;aspect-ratio:1/0.85;max-width:100%}
+.gallery svg{width:88%;height:auto}
+.thumbs{display:flex;gap:8px;margin-top:8px}.thumbs span{width:56px;height:46px;background:#f4f4f2;border:1px solid var(--web-line)}
+.thumbs span.on{border-color:#2b2b2b}
+.pinfo{display:grid;gap:12px;align-content:start;min-width:0}
+.pinfo h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.5rem;font-weight:600;line-height:1.2}
+.pprice{display:flex;align-items:center;gap:10px}
+.pprice .bar{display:inline-block;width:110px;height:20px;background:#ececec}
+.pprice small{color:var(--web-muted);font-size:.75rem}
+.vars{display:flex;gap:8px;flex-wrap:wrap}.vars span{border:1px solid #bbb;padding:5px 10px;font-size:.8rem}.vars span.on{border-color:#2b2b2b;font-weight:600}
+.cart{display:grid;grid-template-columns:90px 1fr;gap:8px}
+.cart span{border:1px solid #bbb;display:grid;place-items:center;font-size:.9rem}
+.cart b{background:#2b2b2b;color:#fff;text-align:center;padding:12px;font-weight:600}
+.asm{position:relative;border:2px solid #1f4fd8;background:#f3f6ff;padding:14px;display:grid;gap:10px}
+.asm-top{display:flex;gap:12px;align-items:center}
+.asm-ico{width:42px;height:42px;border-radius:8px;background:#1f4fd8;display:grid;place-items:center;flex:none}
+.asm-ico svg{width:24px;height:24px}
+.asm h4{margin:0;font-size:1rem}
+.asm p{font-size:.83rem;color:#444}
+.asm-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:#333}
+.asm-stats b{display:block;font-size:1rem}
+.asm-btns{display:flex;gap:8px;flex-wrap:wrap}
+.asm-btns a{font-size:.85rem;padding:9px 12px;text-decoration:none;font-weight:600}
+.asm-btns .a1{background:#1f4fd8;color:#fff}
+.asm-btns .a2{border:1px solid #1f4fd8;color:#1f4fd8;background:#fff}
+.asm-pdf{font-size:.78rem;color:#1f4fd8}
+.newflag{position:absolute;top:-11px;right:10px;background:var(--mark);color:#141c2b;font:700 .66rem var(--mono);padding:3px 6px;letter-spacing:.06em}
+.anchor{position:absolute}
+.rel{position:relative}
+
+/* 2. box */
+.boxrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:820px){.boxrow{grid-template-columns:1fr}}
+.stage{background:linear-gradient(#e9e4dc,#d8d1c6);border:1.5px solid var(--ink);padding:20px;display:grid;place-items:center;box-shadow:6px 6px 0 var(--ink)}
+.stage svg{width:100%;height:auto}
+.sticker{width:min(100%,300px);aspect-ratio:1;background:#fff;color:#141c2b;border-radius:14px;box-shadow:0 2px 0 #0002,0 10px 30px #0003;padding:16px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;justify-self:center;border:1px solid #ddd}
+.sticker .st-top{display:flex;justify-content:space-between;align-items:center;font:800 1.15rem/1 var(--display);font-stretch:75%;text-transform:uppercase}
+.sticker .st-top span{font:600 .6rem var(--mono);background:#141c2b;color:#ffd84d;padding:3px 5px;letter-spacing:.05em}
+.sticker .qrbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;min-height:0}
+.sticker .qrbox svg{width:100%;height:auto;display:block}
+.sticker .st-side{display:grid;gap:4px;font-size:.72rem;line-height:1.3}
+.sticker .st-side b{font-size:.8rem}
+.sticker .st-foot{font:.62rem var(--mono);color:#555;border-top:1px dashed #bbb;padding-top:6px;display:flex;justify-content:space-between;gap:6px}
+.spec{font:.78rem var(--mono);color:var(--muted);text-align:center}
+
+/* 3. manual + 4. phone + 5. tag */
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;align-items:start}
+.card{display:grid;gap:12px;justify-items:center}
+.card .cap{display:grid;gap:4px;justify-self:stretch}
+.card .cap p{font-size:.92rem;color:var(--muted)}
+.a4{width:min(100%,300px);aspect-ratio:210/297;background:#fff;color:#222;border:1px solid #cfcfcf;box-shadow:0 10px 30px #0003;padding:9% 9% 7%;display:grid;grid-template-rows:auto 1fr auto auto;gap:6%;font-family:Arial,Helvetica,sans-serif}
+.a4 .code{font-size:.6rem;line-height:1.5}
+.a4 .pic{border:2px solid #444;border-radius:10px;display:grid;place-items:center;padding:8%;min-height:0}
+.a4 .pic svg{width:100%;height:auto}
+.a4 .ttl{font-weight:800;font-size:.95rem;text-align:right;border-top:2px solid #444;padding-top:6%}
+.a4 .scan{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center;border:1.5px dashed #1f4fd8;padding:6px;background:#f3f6ff;position:relative}
+.a4 .scan svg{width:56px;height:56px;display:block}
+.a4 .scan p{font-size:.56rem;line-height:1.35}
+.a4 .scan b{font-size:.62rem}
+.phone{width:min(100%,280px);aspect-ratio:9/18.5;background:#111;border-radius:34px;padding:12px;box-shadow:0 10px 30px #0004}
+.screen{background:#f2f2f7;border-radius:24px;height:100%;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111}
+.sms-head{background:#f7f7f9;border-bottom:1px solid #ddd;padding:18px 10px 8px;text-align:center;font-size:.72rem}
+.sms-head b{display:block;font-size:.8rem}
+.sms-body{padding:10px;display:grid;align-content:start;gap:6px;font-size:.74rem}
+.bubble{background:#e5e5ea;border-radius:16px;padding:8px 11px;max-width:88%;line-height:1.35}
+.bubble a{color:#1f4fd8;word-break:break-all}
+.bubble.me{background:#1f7aff;color:#fff;justify-self:end}
+.ts{text-align:center;color:#888;font-size:.62rem}
+.sms-in{margin:8px;border:1px solid #ccc;border-radius:18px;padding:6px 12px;color:#999;font-size:.72rem;background:#fff}
+.tag{width:min(100%,300px);aspect-ratio:3/2.1;background:#fff;color:#222;border:1px solid #ccc;box-shadow:0 10px 30px #0003;display:grid;grid-template-columns:1fr 34%;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.tag .l{padding:10px 12px;display:grid;gap:5px;align-content:start}
+.tag .l b{font-size:.85rem;line-height:1.15}
+.tag .l .bar{width:70%;height:12px;background:#ececec}
+.tag .l .ez{font-size:.6rem;background:#1f4fd8;color:#fff;padding:2px 5px;justify-self:start;font-weight:700;letter-spacing:.04em}
+.tag .l p{font-size:.62rem;line-height:1.35;color:#444}
+.tag .r{background:#141c2b;color:#fff;display:grid;place-items:center;align-content:center;gap:4px;padding:8px;text-align:center}
+.tag .r .q{background:#fff;padding:4px;width:100%}
+.tag .r .q svg{width:100%;height:auto;display:block}
+.tag .r span{font-size:.55rem;line-height:1.2;font-weight:700;color:#ffd84d}
+
+.contact{border:1.5px solid var(--ink);background:var(--sheet);padding:24px;display:grid;gap:10px;box-shadow:6px 6px 0 var(--ink)}
+.contact dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.contact dt{font:.74rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);align-self:center}
+.contact dd{margin:0;font-weight:500;user-select:all}
+.iso .face{stroke:#2b2b2b;stroke-width:1.2;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<template id="deskTpl"><svg class="iso" viewBox="-193.51892463321835 -320.8 536.6870390403877 618.3999999999999" role="img" aria-label="Farid Office Desk with Drawer drawing"><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-5.5,4.0 0.0,7.2 0.0,3.2 -5.5,-0.0"/><polygon class="face" style="fill:var(--f2)" points="5.5,4.0 0.0,7.2 0.0,3.2 5.5,-0.0"/><polygon class="face" style="fill:var(--f1)" points="0.0,-3.2 5.5,-0.0 0.0,3.2 -5.5,-0.0"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-6.9,-0.0 0.0,4.0 0.0,-286.0 -6.9,-290.0"/><polygon class="face" style="fill:var(--f2)" points="6.9,-0.0 0.0,4.0 0.0,-286.0 6.9,-290.0"/><polygon class="face" style="fill:var(--f1)" points="0.0,-294.0 6.9,-290.0 0.0,-286.0 -6.9,-290.0"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-158.0,43.2 -151.0,47.2 -151.0,39.2 -158.0,35.2"/><polygon class="face" style="fill:var(--f2)" points="0.0,-40.0 -151.0,47.2 -151.0,39.2 0.0,-48.0"/><polygon class="face" style="fill:var(--f1)" points="-6.9,-52.0 0.0,-48.0 -151.0,39.2 -158.0,35.2"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-163.5,95.2 -158.0,98.4 -158.0,94.4 -163.5,91.2"/><polygon class="face" style="fill:var(--f2)" points="-152.4,95.2 -158.0,98.4 -158.0,94.4 -152.4,91.2"/><polygon class="face" style="fill:var(--f1)" points="-158.0,88.0 -152.4,91.2 -158.0,94.4 -163.5,91.2"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-79.0,5.6 238.3,188.8 238.3,180.8 -79.0,-2.4"/><polygon class="face" style="fill:var(--f2)" points="245.3,184.8 238.3,188.8 238.3,180.8 245.3,176.8"/><polygon class="face" style="fill:var(--f1)" points="-72.1,-6.4 245.3,176.8 238.3,180.8 -79.0,-2.4"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="318.7,191.2 324.2,194.4 324.2,190.4 318.7,187.2"/><polygon class="face" style="fill:var(--f2)" points="329.8,191.2 324.2,194.4 324.2,190.4 329.8,187.2"/><polygon class="face" style="fill:var(--f1)" points="324.2,184.0 329.8,187.2 324.2,190.4 318.7,187.2"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-158.0,-194.8 -151.0,-190.8 -151.0,-198.8 -158.0,-202.8"/><polygon class="face" style="fill:var(--f2)" points="0.0,-278.0 -151.0,-190.8 -151.0,-198.8 0.0,-286.0"/><polygon class="face" style="fill:var(--f1)" points="-6.9,-290.0 0.0,-286.0 -151.0,-198.8 -158.0,-202.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-164.9,91.2 -158.0,95.2 -158.0,-194.8 -164.9,-198.8"/><polygon class="face" style="fill:var(--f2)" points="-151.0,91.2 -158.0,95.2 -158.0,-194.8 -151.0,-198.8"/><polygon class="face" style="fill:var(--f1)" points="-158.0,-202.8 -151.0,-198.8 -158.0,-194.8 -164.9,-198.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="0.0,-278.0 213.4,-154.8 213.4,-162.8 0.0,-286.0"/><polygon class="face" style="fill:var(--f2)" points="220.3,-158.8 213.4,-154.8 213.4,-162.8 220.3,-166.8"/><polygon class="face" style="fill:var(--f1)" points="6.9,-290.0 220.3,-166.8 213.4,-162.8 0.0,-286.0"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="220.3,-24.8 317.3,31.2 317.3,23.2 220.3,-32.8"/><polygon class="face" style="fill:var(--f2)" points="324.2,27.2 317.3,31.2 317.3,23.2 324.2,19.2"/><polygon class="face" style="fill:var(--f1)" points="227.2,-36.8 324.2,19.2 317.3,23.2 220.3,-32.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="317.3,187.2 324.2,191.2 324.2,27.2 317.3,23.2"/><polygon class="face" style="fill:var(--f2)" points="331.2,187.2 324.2,191.2 324.2,27.2 331.2,23.2"/><polygon class="face" style="fill:var(--f1)" points="324.2,19.2 331.2,23.2 324.2,27.2 317.3,23.2"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="213.4,-36.8 220.3,-32.8 220.3,-158.8 213.4,-162.8"/><polygon class="face" style="fill:var(--f2)" points="227.2,-36.8 220.3,-32.8 220.3,-158.8 227.2,-162.8"/><polygon class="face" style="fill:var(--f1)" points="220.3,-166.8 227.2,-162.8 220.3,-158.8 213.4,-162.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="166.3,230.4 173.2,234.4 173.2,226.4 166.3,222.4"/><polygon class="face" style="fill:var(--f2)" points="324.2,147.2 173.2,234.4 173.2,226.4 324.2,139.2"/><polygon class="face" style="fill:var(--f1)" points="317.3,135.2 324.2,139.2 173.2,226.4 166.3,222.4"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="160.7,282.4 166.3,285.6 166.3,281.6 160.7,278.4"/><polygon class="face" style="fill:var(--f2)" points="171.8,282.4 166.3,285.6 166.3,281.6 171.8,278.4"/><polygon class="face" style="fill:var(--f1)" points="166.3,275.2 171.8,278.4 166.3,281.6 160.7,278.4"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-158.0,-186.8 55.4,-63.6 55.4,-71.6 -158.0,-194.8"/><polygon class="face" style="fill:var(--f2)" points="62.4,-67.6 55.4,-63.6 55.4,-71.6 62.4,-75.6"/><polygon class="face" style="fill:var(--f1)" points="-151.0,-198.8 62.4,-75.6 55.4,-71.6 -158.0,-194.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="166.3,118.4 173.2,122.4 173.2,114.4 166.3,110.4"/><polygon class="face" style="fill:var(--f2)" points="324.2,35.2 173.2,122.4 173.2,114.4 324.2,27.2"/><polygon class="face" style="fill:var(--f1)" points="317.3,23.2 324.2,27.2 173.2,114.4 166.3,110.4"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="62.4,66.4 159.3,122.4 159.3,114.4 62.4,58.4"/><polygon class="face" style="fill:var(--f2)" points="166.3,118.4 159.3,122.4 159.3,114.4 166.3,110.4"/><polygon class="face" style="fill:var(--f1)" points="69.3,54.4 166.3,110.4 159.3,114.4 62.4,58.4"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="159.3,278.4 166.3,282.4 166.3,118.4 159.3,114.4"/><polygon class="face" style="fill:var(--f2)" points="173.2,278.4 166.3,282.4 166.3,118.4 173.2,114.4"/><polygon class="face" style="fill:var(--f1)" points="166.3,110.4 173.2,114.4 166.3,118.4 159.3,114.4"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="55.4,54.4 62.4,58.4 62.4,-67.6 55.4,-71.6"/><polygon class="face" style="fill:var(--f2)" points="69.3,54.4 62.4,58.4 62.4,-67.6 69.3,-71.6"/><polygon class="face" style="fill:var(--f1)" points="62.4,-75.6 69.3,-71.6 62.4,-67.6 55.4,-71.6"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="-181.5,-206.8 61.0,-66.8 61.0,-72.8 -181.5,-212.8"/><polygon class="face" style="fill:var(--f2)" points="227.2,-162.8 61.0,-66.8 61.0,-72.8 227.2,-168.8"/><polygon class="face" style="fill:var(--f1)" points="-15.2,-308.8 227.2,-168.8 61.0,-72.8 -181.5,-212.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="61.0,59.2 164.9,119.2 164.9,113.2 61.0,53.2"/><polygon class="face" style="fill:var(--f2)" points="331.2,23.2 164.9,119.2 164.9,113.2 331.2,17.2"/><polygon class="face" style="fill:var(--f1)" points="227.2,-42.8 331.2,17.2 164.9,113.2 61.0,53.2"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="62.4,52.4 67.5,55.4 67.5,-64.6 62.4,-67.6"/><polygon class="face" style="fill:var(--f2)" points="232.4,-39.8 67.5,55.4 67.5,-64.6 232.4,-159.8"/><polygon class="face" style="fill:var(--f1)" points="227.2,-162.8 232.4,-159.8 67.5,-64.6 62.4,-67.6"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="227.2,-36.8 320.8,17.2 320.8,-102.8 227.2,-156.8"/><polygon class="face" style="fill:var(--f2)" points="326.0,14.2 320.8,17.2 320.8,-102.8 326.0,-105.8"/><polygon class="face" style="fill:var(--f1)" points="232.4,-159.8 326.0,-105.8 320.8,-102.8 227.2,-156.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="73.1,26.2 75.2,27.4 75.2,21.4 73.1,20.2"/><polygon class="face" style="fill:var(--f2)" points="220.7,-56.6 75.2,27.4 75.2,21.4 220.7,-62.6"/><polygon class="face" style="fill:var(--f1)" points="218.6,-63.8 220.7,-62.6 75.2,21.4 73.1,20.2"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="73.1,-31.8 75.2,-30.6 75.2,-36.6 73.1,-37.8"/><polygon class="face" style="fill:var(--f2)" points="220.7,-114.6 75.2,-30.6 75.2,-36.6 220.7,-120.6"/><polygon class="face" style="fill:var(--f1)" points="218.6,-121.8 220.7,-120.6 75.2,-36.6 73.1,-37.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="70.1,51.3 155.7,100.7 155.7,64.7 70.1,15.3"/><polygon class="face" style="fill:var(--f2)" points="280.4,28.7 155.7,100.7 155.7,64.7 280.4,-7.3"/><polygon class="face" style="fill:var(--f1)" points="194.9,-56.7 280.4,-7.3 155.7,64.7 70.1,15.3"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="164.5,79.0 166.6,80.2 166.6,74.2 164.5,73.0"/><polygon class="face" style="fill:var(--f2)" points="312.1,-3.8 166.6,80.2 166.6,74.2 312.1,-9.8"/><polygon class="face" style="fill:var(--f1)" points="310.0,-11.0 312.1,-9.8 166.6,74.2 164.5,73.0"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="70.1,-8.7 155.7,40.7 155.7,4.7 70.1,-44.7"/><polygon class="face" style="fill:var(--f2)" points="280.4,-31.3 155.7,40.7 155.7,4.7 280.4,-67.3"/><polygon class="face" style="fill:var(--f1)" points="194.9,-116.7 280.4,-67.3 155.7,4.7 70.1,-44.7"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="62.2,58.7 153.3,111.3 153.3,53.3 62.2,0.7"/><polygon class="face" style="fill:var(--f2)" points="158.5,108.3 153.3,111.3 153.3,53.3 158.5,50.3"/><polygon class="face" style="fill:var(--f1)" points="67.4,-2.3 158.5,50.3 153.3,53.3 62.2,0.7"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="164.5,21.0 166.6,22.2 166.6,16.2 164.5,15.0"/><polygon class="face" style="fill:var(--f2)" points="312.1,-61.8 166.6,22.2 166.6,16.2 312.1,-67.8"/><polygon class="face" style="fill:var(--f1)" points="310.0,-69.0 312.1,-67.8 166.6,16.2 164.5,15.0"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="161.1,109.4 166.3,112.4 166.3,-7.6 161.1,-10.6"/><polygon class="face" style="fill:var(--f2)" points="331.2,17.2 166.3,112.4 166.3,-7.6 331.2,-102.8"/><polygon class="face" style="fill:var(--f1)" points="326.0,-105.8 331.2,-102.8 166.3,-7.6 161.1,-10.6"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="61.0,-66.8 164.9,-6.8 164.9,-12.8 61.0,-72.8"/><polygon class="face" style="fill:var(--f2)" points="331.2,-102.8 164.9,-6.8 164.9,-12.8 331.2,-108.8"/><polygon class="face" style="fill:var(--f1)" points="227.2,-168.8 331.2,-108.8 164.9,-12.8 61.0,-72.8"/></g><g class="part" style=""><polygon class="face" style="fill:var(--f3)" points="62.2,-1.3 153.3,51.3 153.3,-6.7 62.2,-59.3"/><polygon class="face" style="fill:var(--f2)" points="158.5,48.3 153.3,51.3 153.3,-6.7 158.5,-9.7"/><polygon class="face" style="fill:var(--f1)" points="67.4,-62.3 158.5,-9.7 153.3,-6.7 62.2,-59.3"/></g></svg></template>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">Aloratech IT Solutions · concept for Mandaue Foam</span>
+    <h1>Build-Along in real life</h1>
+    <p class="lede">Here is how the interactive assembly guide would show up wherever a customer meets the Farid Office Desk: on the product page, on the box, in the printed manual, in the delivery text and on the store floor. Every QR code on this page is real. Scan one with your phone and it opens the working demo.</p>
+    <div class="links"><a class="btn primary" href="./#p-farid">Open the working demo</a><a class="btn" href="./#staff">See the staff dashboard</a></div>
+    <p class="disc">Concept mockups made by Aloratech IT Solutions for a proposal. Not affiliated with or endorsed by Mandaue Foam. The desk drawings are made from the part sizes in the Farid assembly manual (item 116525 &amp; 116526). No logos or photos are used.</p>
+  </header>
+
+  <section class="scene" aria-labelledby="s1">
+    <div class="scene-head"><span class="eyebrow">Before they buy</span><h2 id="s1">On the product page</h2><p>One new block under "Add to cart". Nothing else on the page changes.</p></div>
+    <div class="browser">
+      <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">mandauefoam.ph/products/farid-office-desk</span><span class="mocktag">Mockup</span></div>
+      <div class="site">
+        <div class="crumbs">Home / Office / Desks / Farid Office Desk with Drawer</div>
+        <div class="pdp">
+          <div><div class="gallery" data-desk></div><div class="thumbs"><span class="on"></span><span></span><span></span><span></span></div></div>
+          <div class="pinfo">
+            <h3>Farid Office Desk with Drawer</h3>
+            <div class="pprice"><span class="bar" aria-label="Current price"></span><small>current price as listed</small></div>
+            <div class="vars"><span class="on">116525</span><span>116526</span></div>
+            <div class="cart"><span>− 1 +</span><b>Add to cart</b></div>
+            <div class="asm">
+              <span class="newflag">NEW</span>
+              <div class="asm-top"><span class="asm-ico"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 6l6 6" stroke="#fff" stroke-width="2"/></svg></span><div><h4>Easy to assemble, step by step</h4><p>Follow the moving guide on your phone. In English, Filipino or Cebuano.</p></div></div>
+              <div class="asm-stats"><span><b>15</b>steps</span><span><b>~75 min</b>to build</span><span><b>1–2</b>people</span><span><b>Allen key</b>included</span></div>
+              <div class="asm-btns"><a class="a1" href="./#p-farid">Open the assembly guide</a><a class="a2" href="./#p-farid">Book an installer</a></div>
+              <span class="asm-pdf">Download the printed manual (PDF)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ol class="notes">
+      <li>Shoppers see how much work the desk takes before they buy. That answers "is it hard to assemble?" without a chat.</li>
+      <li>"Book an installer" turns a hesitant shopper into a sale with a paid add-on.</li>
+      <li>The PDF stays for people who prefer paper. Nothing is taken away.</li>
+    </ol>
+  </section>
+
+  <section class="scene" aria-labelledby="s2">
+    <div class="scene-head"><span class="eyebrow">When the box arrives</span><h2 id="s2">A QR sticker on the carton</h2><p>One sticker per box, added at the warehouse or printed on the carton. This reaches Lazada, Shopee and TikTok Shop buyers too.</p></div>
+    <div class="boxrow">
+      <div class="stage" id="boxStage" role="img" aria-label="Flat-pack carton with a QR sticker on its side"></div>
+      <div style="display:grid;gap:10px">
+        <div class="sticker" id="sticker">
+          <div class="st-top">Scan to build<span>EN · FIL · CEB</span></div>
+          <div class="qrbox"><div data-qr></div><div class="st-side"><b>Farid Office Desk with Drawer</b><span>Item 116525</span><span>15 steps · ~75 min</span><span>Missing a part? Scan and tap "Report a part".</span></div></div>
+          <div class="st-foot"><span>Keep this box until you finish</span><span>Box 1 of 1</span></div>
+        </div>
+        <p class="spec">Sticker shown at 80 × 80 mm · works on a thermal label printer</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" aria-labelledby="s3">
+    <div class="scene-head"><span class="eyebrow">Everywhere else</span><h2 id="s3">Manual, delivery text and store tag</h2><p>The same link, in three more places customers already look.</p></div>
+    <div class="trio">
+      <div class="card">
+        <div class="a4">
+          <div class="code">Item Code: 116525 &amp; 116526<br>Item Description: Farid Office Desk with Drawer</div>
+          <div class="pic" data-desk></div>
+          <div class="scan"><div data-qr></div><div><b>Prefer moving pictures?</b><p>Scan for the step-by-step guide on your phone. English, Filipino, Cebuano.</p></div></div>
+          <div class="ttl">ASSEMBLY INSTRUCTION</div>
+        </div>
+        <div class="cap"><h3>Printed manual cover</h3><p>A small QR box added to the cover of the existing manual. The 15 printed steps stay the same.</p></div>
+      </div>
+      <div class="card">
+        <div class="phone"><div class="screen">
+          <div class="sms-head"><b>Mandaue Foam</b>Text message</div>
+          <div class="sms-body">
+            <span class="ts">Today 2:14 PM</span>
+            <div class="bubble">Your Farid Office Desk was delivered today. Build it step by step here: <a href="./#p-farid">carlocanda.github.io/build-along-demo</a></div>
+            <div class="bubble">Missing a part? Open the link and tap "Something's missing". Want us to assemble it? Reply INSTALL.</div>
+            <div class="bubble me">INSTALL</div>
+            <div class="bubble">Thanks! Your branch will text you to confirm a time.</div>
+          </div>
+          <div class="sms-in">Text message</div>
+        </div></div>
+        <div class="cap"><h3>Delivery text</h3><p>Sent when the delivery is marked done, so the guide arrives just as the box is opened.</p></div>
+      </div>
+      <div class="card">
+        <div class="tag">
+          <div class="l"><b>Farid Office Desk with Drawer</b><span class="bar" aria-label="Price"></span><span class="ez">EASY ASSEMBLY</span><p>15 steps, about 75 minutes. See how it goes together before you buy, or have us assemble it for you.</p></div>
+          <div class="r"><div class="q" data-qr></div><span>SCAN TO SEE HOW IT'S BUILT</span></div>
+        </div>
+        <div class="cap"><h3>Store price tag</h3><p>On the floor model. Staff can also scan it to show a customer the steps.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" aria-labelledby="s4">
+    <span class="eyebrow">Proposal by</span>
+    <h2 id="s4">Carlo Canda · Aloratech IT Solutions</h2>
+    <p>Davao City. Happy to walk your team through the demo on a call or in person.</p>
+    <dl><dt>Mobile</dt><dd>0908 607 3184</dd><dt>Email</dt><dd>carlo@aloratech.it.com</dd><dt>Web</dt><dd>aloratech.it.com</dd></dl>
+  </section>
+</div>
+
+<script>
+const DEMO=new URL("./#p-farid",location.href).href.replace(/^file:.*/,"https://carlocanda.github.io/build-along-demo/#p-farid");
+function qrSVG(url,fg="#141c2b"){
+  if(!window.qrcode)return '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#eee"/></svg>';
+  const q=qrcode(0,"M");q.addData(url);q.make();const n=q.getModuleCount();let d="";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+2} ${r+2}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n+4} ${n+4}" role="img" aria-label="QR code to the assembly guide" shape-rendering="crispEdges"><rect width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="${fg}"/></svg>`;
+}
+const desk=document.getElementById("deskTpl").innerHTML;
+document.querySelectorAll("[data-desk]").forEach(el=>el.innerHTML=desk);
+document.querySelectorAll("[data-qr]").forEach(el=>el.innerHTML=qrSVG(DEMO));
+
+/* Isometric flat-pack carton (cm). Printed side faces the viewer; the sticker sits on it. */
+(function(){
+  const C=Math.cos(Math.PI/6),S=Math.sin(Math.PI/6),k=5,W=108,D=54,H=17;
+  const pr=(x,y,z)=>[((x-y)*C*k),((x+y)*S-z)*k];
+  const pts=a=>a.map(p=>pr(...p).map(n=>n.toFixed(1)).join(",")).join(" ");
+  const top=pts([[0,0,H],[W,0,H],[W,D,H],[0,D,H]]),right=pts([[W,0,0],[W,D,0],[W,D,H],[W,0,H]]),front=pts([[0,D,0],[W,D,0],[W,D,H],[0,D,H]]);
+  const tape=pts([[0,D/2-4,H],[W,D/2-4,H],[W,D/2+4,H],[0,D/2+4,H]]);
+  const [fx,fy]=pr(0,D,H);
+  const qr=qrSVG(DEMO).replace("<svg ",'<svg x="86" y="2.6" width="10.4" height="10.4" ');
+  const face=`<g transform="matrix(${(C*k).toFixed(3)},${(S*k).toFixed(3)},0,${k},${fx.toFixed(1)},${fy.toFixed(1)})">
+    <text x="4" y="5.4" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="2.6" fill="#3d2a16">FARID OFFICE DESK WITH DRAWER</text>
+    <text x="4" y="8.6" font-family="Arial,Helvetica,sans-serif" font-size="1.7" fill="#3d2a16">Item 116525 · Flat-pack · Box 1 of 1 · Handle with care</text>
+    <g fill="none" stroke="#3d2a16" stroke-width=".35"><path d="M5 14.5v-3.5m-1.3 1.3L5 11l1.3 1.3M9 14.5v-3.5m-1.3 1.3L9 11l1.3 1.3"/><rect x="13" y="11" width="3.6" height="3.4"/><path d="M14.8 11v-1.2"/></g>
+    <rect x="84.6" y="1.2" width="13.2" height="14.6" rx="1" fill="#fff" stroke="#00000022" stroke-width=".2"/>
+    ${qr}
+    <rect x="84.6" y="13.3" width="13.2" height="2.5" fill="#141c2b"/>
+    <text x="91.2" y="15" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="1.35" fill="#ffd84d">SCAN TO BUILD</text>
+  </g>`;
+  const all=[[0,0,0],[W,0,0],[W,D,0],[0,D,0],[0,0,H],[W,0,H],[W,D,H],[0,D,H]].map(p=>pr(...p));
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),pad=20;
+  const vb=[Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)-Math.min(...xs)+pad*2,Math.max(...ys)-Math.min(...ys)+pad*2+20];
+  document.getElementById("boxStage").innerHTML=`<svg viewBox="${vb.join(" ")}"><ellipse cx="${pr(W/2,D/2,0)[0]}" cy="${pr(W/2,D/2,0)[1]+14}" rx="${W*C*k*0.62}" ry="34" fill="#00000022"/>
+    <polygon points="${front}" fill="var(--kraft)" stroke="#6b4f2c" stroke-width="1.2"/>
+    <polygon points="${right}" fill="var(--kraft-3)" stroke="#6b4f2c" stroke-width="1.2"/>
+    <polygon points="${top}" fill="var(--kraft-2)" stroke="#6b4f2c" stroke-width="1.2"/>
+    <polygon points="${tape}" fill="#d9c6a6" opacity=".75"/>
+    ${face}</svg>`;
+})();
+</script>
+</body>
+</html>
